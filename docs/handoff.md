@@ -1,16 +1,15 @@
 # Handoff: starter refresh (2026-12-07)
 
-State: F1 specification approved 2026-12-07 (v1.1) and merged via PR #7. US0 done (#6).
+State: F2 plan v0.3 reviewed (sdd-reviewer, all findings accepted) and approved by the owner
+2026-12-07. F1 specification approved 2026-12-07 (v1.1). US0 done (#6). PRs open: #7 (spec, into
+`main`), #8 (US0, stacked on #7); the plan PR follows.
 
-Done: specification `docs/plans/2026-12-06-starter-refresh-spec.md`; `CLAUDE.md` and this file
-(US0, #6).
+Done: specification `docs/plans/2026-12-06-starter-refresh-spec.md`; plan
+`docs/plans/2026-12-07-starter-refresh-plan.md`; `CLAUDE.md` and this file (US0, #6).
 
-Next step: F2 plan by `sdd-architect`, owner approves it; then F3 issues (owner says "create");
-then F4 in a new session on Sonnet, US1 first and alone.
-
-F2 must settle the section 10 items marked "the plan picks": P05 and `configure-pages`
-permissions, artifact sharing between `e2e` and `deploy`, ruleset vs classic rule, S11 placement,
-region marker name.
+Next step: manual step M0 (merge #7, delete its branch so #8 retargets to
+`main`, merge #8, then the plan PR); F3 issues (owner says "create"); F4 in a new session on Sonnet,
+US1 first and alone.
 
 Open questions: none.
 
@@ -18,10 +17,10 @@ Found, outside the task: none.
 
 Risks: three major upgrades in US1 at once (jsdom 31 focus); Node 22 dropped, so `npm ci` stops
 there after US1; three browser engines raise CI time and flakiness; `main` rules (D11) bind the
-owner too. Full list: specification section 8.
+owner too. Full lists: spec section 8, plan section 11.
 
-Decisions (do not reopen; spec 2.1 until the ADRs exist). Section 2.2 choices are approved with
-the specification and bind the same way.
+Decisions (do not reopen; spec 2.1 and plan 3.1 until the ADRs exist). Spec 2.2 and plan 3
+choices are approved with their documents and bind the same way.
 
 - D1 shell and content region; `update()` re-renders only the region.
 - D2 locales as hashed dynamic imports, `i18next-http-backend` dropped, fallback locale stays
@@ -35,13 +34,16 @@ the specification and bind the same way.
 - D9 close the three cheap gaps first; floors statements 80, branches 85, functions 65, lines 80.
 - D10 Renovate weekly, minimum release age 3 days.
 - D11 the CI gate required on `main`, auto-merge allowed.
+- D12 template users get a README "Make it yours" step; `CLAUDE.md` stays true in a fork.
+- D13 strict: without GitHub Pages the `main` gate fails with a named cause.
+- D14 Renovate commits: one line, `chore: ...`, lowercase, no scope, no body.
 
-Owner manual steps: switch local Node 22.23 to 24 before US1; `npx playwright install chromium
-firefox webkit` once; install the Renovate app (US9); after US7, protect `main`, allow auto-merge.
-Full list: section 7.4.
+Owner manual steps: switch local Node to 24.22.3 or newer before US1; `npx playwright install
+chromium firefox webkit` once; install the Renovate app (US9); after US7, the ruleset on `main` and
+auto-merge. Full list: plan section 7.
 
-Materials: `docs/plans/2026-12-06-starter-refresh-spec.md`, PR #7, issue #6.
+Materials: spec and plan above, PRs #7 and #8, issue #6.
 
 Prompt for the new session:
-We continue vanilla-vite-template. Read docs/handoff.md and the specification
-docs/plans/2026-12-06-starter-refresh-spec.md. I work on the F2 plan (sdd-architect).
+We continue vanilla-vite-template. Read docs/handoff.md and the plan
+docs/plans/2026-12-07-starter-refresh-plan.md. I implement the next story (sdd-implementer).
