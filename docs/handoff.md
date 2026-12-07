@@ -2,13 +2,14 @@
 
 State: F2 plan v0.3 reviewed (sdd-reviewer, all findings accepted) and approved by the owner
 2026-12-07. F1 specification approved 2026-12-07 (v1.1). US0 done (#6). PRs open: #7 (spec, into
-`main`), #8 (US0, stacked on #7); the plan PR follows.
+`main`), #8 (US0, stacked on #7); the plan PR follows. F3 done: epic #9, stories #10-#19
+(numbers in plan section 8).
 
 Done: specification `docs/plans/2026-12-06-starter-refresh-spec.md`; plan
 `docs/plans/2026-12-07-starter-refresh-plan.md`; `CLAUDE.md` and this file (US0, #6).
 
 Next step: manual step M0 (merge #7, delete its branch so #8 retargets to
-`main`, merge #8, then the plan PR); F3 issues (owner says "create"); F4 in a new session on Sonnet,
+`main`, merge #8, then the plan PR); F4 in a new session on Sonnet,
 US1 first and alone.
 
 Open questions: none.

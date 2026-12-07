@@ -202,7 +202,7 @@ verification. "After the merge" lists what rule 14 hands to the next story.
 As a developer starting a project from the template, I want every dependency on its latest major
 and the build config free of deprecated options, so that I do not begin with an upgrade backlog.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-toolchain-latest-majors`. Estimate L.
+- Issue #10. Branch `feature/10-toolchain-latest-majors`. Estimate L.
 - Depends on: manual steps M0 and M1.
 - Requirements: U01, U02, U03, U04, U05, U13; section 7.3 of the specification. No screen.
 - ADR: ADR-0021 Rolldown-native build options; ADR-0022 Supported Node versions.
@@ -285,7 +285,7 @@ Acceptance criteria:
 
 As the owner, I want the site published only from a commit that passed the whole gate, built once.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-gated-deploy`. Estimate M.
+- Issue #11. Branch `feature/11-gated-deploy`. Estimate M.
 - Depends on: US1.
 - Requirements: P01-P07; D3, D11, D13; the job layout of section 2.2 of the specification. No
   screen.
@@ -376,7 +376,7 @@ M3).
 As a developer, I want `update()` to replace only my page's content, so that the code does what
 `src/lib/dom.js` says and a state change never disturbs the header or footer.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-shell-content-region`. Estimate M.
+- Issue #12. Branch `feature/12-shell-content-region`. Estimate M.
 - Depends on: US1. Starts with the observations US6 handed over (rule 14).
 - Requirements: R01-R05, X01; D1. No screen.
 - ADR: ADR-0015 Shell and content region.
@@ -433,7 +433,7 @@ Acceptance criteria:
 As a visitor, I want my language to arrive as a cacheable hashed file, and as a developer I want one
 fewer dependency and no second copy of the fallback locale in the output.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-hashed-locale-chunks`. Estimate M.
+- Issue #13. Branch `feature/13-hashed-locale-chunks`. Estimate M.
 - Depends on: US1.
 - Requirements: I01-I07, X02; D2. No screen.
 - ADR: ADR-0016 Locales as hashed dynamic imports.
@@ -518,7 +518,7 @@ fallback locale must not receive a chunk of its own: it stays inside the bundle 
 As a visitor who follows a dead link, I want a page that says so, in my language, with a way home;
 as a developer, I want my local servers to treat a dead link the way the host will.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-404-page`. Estimate M.
+- Issue #14. Branch `feature/14-404-page`. Estimate M.
 - Depends on: US1; ordered after US3 (shared locale files and `vite.config.js`).
 - Requirements: S01-S05, S12-S14; D7. Wireframe W01 (section 6 of the specification).
 - ADR: ADR-0020 404 page, sitemap, generated robots.txt - created here with the 404 part.
@@ -590,7 +590,7 @@ Acceptance criteria:
 As the owner of a deployed site, I want a sitemap generated from the pages that exist and announced
 in `robots.txt`, without maintaining either by hand.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-sitemap-robots`. Estimate M.
+- Issue #15. Branch `feature/15-sitemap-robots`. Estimate M.
 - Depends on: US4 (the page that is excluded). Starts with the observation US4 handed over.
 - Requirements: S06-S11. No screen.
 - ADR: ADR-0020 - completed here with the sitemap and robots.txt part.
@@ -657,7 +657,7 @@ write both files into the output folder after the bundle is written; never into 
 As a developer, I want every page opened in real browsers on every change, so that a page that does
 not render, a language that does not load, lost focus or an accessibility violation fails CI.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-browser-tests`. Estimate L.
+- Issue #16. Branch `feature/16-browser-tests`. Estimate L.
 - Depends on: US2, US3, US4, US6; manual step M2. Starts with the observation US5 handed over.
 - Requirements: T01-T08, T12-T14, X02; D6. Wireframe W01 (the 404 page is one of the three pages
   under test).
@@ -751,7 +751,7 @@ downloaded build is never rebuilt.
 
 As a maintainer, I want CI to fail when unit-test coverage drops, so that the floor only rises.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-coverage-thresholds`. Estimate M.
+- Issue #17. Branch `feature/17-coverage-thresholds`. Estimate M.
 - Depends on: US2, US3, US4, US5, US7 (the floor is measured on final code). Starts with the
   observation US7 handed over.
 - Requirements: T09, T10, T11, T15; D9; the last row of section 2.2 of the specification (`check`
@@ -811,7 +811,7 @@ Acceptance criteria:
 As a maintainer, I want update pull requests to arrive grouped and the safe ones to merge
 themselves, so that the template does not fall behind again.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-renovate`. Estimate S.
+- Issue #18. Branch `feature/18-renovate`. Estimate S.
 - Depends on: US6, US7; manual step M4, which the owner did after US7.
 - Requirements: U06-U12, X05; D4, D10, D11, D14. No screen.
 - ADR: ADR-0018 Renovate keeps dependencies current.
@@ -895,7 +895,7 @@ request is merged is not written by Renovate and is not changed by this story.
 
 As a reader of the README, I want every statement, number and path to match the code.
 
-- Issue `#TBD` (F3). Branch `feature/<issue>-docs-consistency`. Estimate M.
+- Issue #19. Branch `feature/19-docs-consistency`. Estimate M.
 - Depends on: US1-US9.
 - Requirements: M01-M05, X03; D12. No screen.
 - ADR: none written; ADR-0015 to ADR-0022 are audited.
@@ -1019,20 +1019,20 @@ The ruleset form of the GitHub settings pre-selects "Restrict deletions" and "Bl
 D11 does not ask for them and nothing in this plan depends on them; keeping them on `main` is the
 owner's choice at M4.
 
-## 8. Issue numbers and branches (filled in F3)
+## 8. Issue numbers and branches (filled in F3 on 2026-12-07; epic #9)
 
-| Story | Issue  | Branch                                    |
-| ----- | ------ | ----------------------------------------- |
-| US1   | `#TBD` | `feature/<issue>-toolchain-latest-majors` |
-| US6   | `#TBD` | `feature/<issue>-gated-deploy`            |
-| US2   | `#TBD` | `feature/<issue>-shell-content-region`    |
-| US3   | `#TBD` | `feature/<issue>-hashed-locale-chunks`    |
-| US4   | `#TBD` | `feature/<issue>-404-page`                |
-| US5   | `#TBD` | `feature/<issue>-sitemap-robots`          |
-| US7   | `#TBD` | `feature/<issue>-browser-tests`           |
-| US8   | `#TBD` | `feature/<issue>-coverage-thresholds`     |
-| US9   | `#TBD` | `feature/<issue>-renovate`                |
-| US10  | `#TBD` | `feature/<issue>-docs-consistency`        |
+| Story | Issue | Branch                               |
+| ----- | ----- | ------------------------------------ |
+| US1   | #10   | `feature/10-toolchain-latest-majors` |
+| US6   | #11   | `feature/11-gated-deploy`            |
+| US2   | #12   | `feature/12-shell-content-region`    |
+| US3   | #13   | `feature/13-hashed-locale-chunks`    |
+| US4   | #14   | `feature/14-404-page`                |
+| US5   | #15   | `feature/15-sitemap-robots`          |
+| US7   | #16   | `feature/16-browser-tests`           |
+| US8   | #17   | `feature/17-coverage-thresholds`     |
+| US9   | #18   | `feature/18-renovate`                |
+| US10  | #19   | `feature/19-docs-consistency`        |
 
 ## 9. Verified in F2
 
