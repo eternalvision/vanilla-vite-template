@@ -1,4 +1,4 @@
-# Handoff: starter refresh (2026-12-07)
+# Handoff: starter refresh (2026-12-09)
 
 State: F2 plan v0.3 reviewed (sdd-reviewer, all findings accepted) and approved by the owner
 2026-12-07. F1 specification approved 2026-12-07 (v1.1). US0 done (#6, closed). M0 done: spec (#7) and
@@ -8,8 +8,10 @@ US0 (#8) merged into `main`, the plan merged with this file. F3 done: epic #9, s
 Done: specification `docs/plans/2026-12-06-starter-refresh-spec.md`; plan
 `docs/plans/2026-12-07-starter-refresh-plan.md`; `CLAUDE.md` and this file (US0, #6).
 
-Next step: F4 in a new session on Sonnet, US1 (#10) first and alone, branch
-`feature/10-toolchain-latest-majors` from `main`. Before it: local Node 24.22.3 or newer (M1).
+F4 US1 (#10): PR #21 on `feature/10-toolchain-latest-majors` (Sonnet, Node 24.17.0). AC-01..07
+verified, both CI legs green, ADR-0021 and ADR-0022 written, F5 review done, fixes applied. Open:
+the owner's call on splitting commit 62c5e35 by family (needs `--force-with-lease`), then merge.
+Next: US6 (#11).
 
 Open questions: none.
 
@@ -38,8 +40,7 @@ choices are approved with their documents and bind the same way.
 - D13 strict: without GitHub Pages the `main` gate fails with a named cause.
 - D14 Renovate commits: one line, `chore: ...`, lowercase, no scope, no body.
 
-Owner manual steps: switch local Node to 24.22.3 or newer before US1; `npx playwright install
-chromium firefox webkit` once; install the Renovate app (US9); after US7, the ruleset on `main` and
+Owner manual steps: `npx playwright install chromium firefox webkit` once; install the Renovate app (US9); after US7, the ruleset on `main` and
 auto-merge. Full list: plan section 7.
 
 Materials: spec and plan above, PRs #7 and #8, issue #6.

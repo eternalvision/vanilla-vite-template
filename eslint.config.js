@@ -12,7 +12,7 @@ import globals from 'globals';
 import prettier from 'eslint-config-prettier/flat';
 
 export default defineConfig([
-  globalIgnores(['dist/**', 'coverage/**', 'node_modules/**']),
+  globalIgnores(['dist/**', 'coverage/**', '.vitest/**', 'node_modules/**']),
 
   {
     files: ['**/*.{js,mjs,cjs}'],

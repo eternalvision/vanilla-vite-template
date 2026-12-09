@@ -89,6 +89,6 @@ graph LR
 | ---------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------- |
 | `raw()` used on untrusted input                                                          | XSS                                   | Single call site to audit; documented in `src/lib/html.js` and ADR-0001     |
 | A project outgrows region re-rendering                                                   | Jank, lost DOM state, ad-hoc renderer | ADR-0011 states the boundary; the README documents the lit-html swap        |
-| Pinned to a fast-moving toolchain (Vite 8 / rolldown, Vitest 4, ESLint 10, TypeScript 7) | Breaking changes on upgrade           | Caret ranges, CI on Node 22 and 24, and the full gate on every change       |
+| Pinned to a fast-moving toolchain (Vite 8 / rolldown, Vitest 5, ESLint 10, TypeScript 7) | Breaking changes on upgrade           | Caret ranges, CI on Node 24 and 26, and the full gate on every change       |
 | Rollup-era plugins assumed to work under rolldown                                        | Build breaks on a plugin upgrade      | Only two build plugins are used, both first-party or rolldown-aware         |
 | Tailwind v4 CSS-first config is newer than most examples online                          | Confusion when copying v3 snippets    | ADR-0002 states the decision; `@theme` usage is shown in `src/tailwind.css` |
