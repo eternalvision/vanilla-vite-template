@@ -22,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # the oldest supported major and the current LTS
-        node: [22, 24]
+        # the oldest supported line (floor 24.15.0, see ADR-0022) and the current release
+        node: [24, 26]
 
     steps:
       - uses: actions/checkout@v5
