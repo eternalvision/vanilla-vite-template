@@ -8,12 +8,14 @@ US0 (#8) merged into `main`, the plan merged with this file. F3 done: epic #9, s
 Done: specification `docs/plans/2026-12-06-starter-refresh-spec.md`; plan
 `docs/plans/2026-12-07-starter-refresh-plan.md`; `CLAUDE.md` and this file (US0, #6).
 
-Next step: F4 in a new session on Sonnet, US1 (#10) first and alone, branch
-`feature/10-toolchain-latest-majors` from `main`. Before it: local Node 24.22.3 or newer (M1).
+US1 (#10) implemented on `feature/10-toolchain-latest-majors` (Sonnet, Node 24.17.0), not yet
+committed. `npm outdated` empty; `check` and `build` green on Node 24.17.0 and 26.14.0; ADR-0021
+and ADR-0022 written. Open: T1.9 on exactly 24.15.0 (not installed), the PR run on both CI legs,
+F5 review by `sdd-reviewer`. Next after US1: US6 (#11).
 
 Open questions: none.
 
-Found, outside the task: none.
+Found, outside the task: README "164 kB" could not be reproduced; now 139 kB (bytes).
 
 Risks: three major upgrades in US1 at once (jsdom 31 focus); Node 22 dropped, so `npm ci` stops
 there after US1; three browser engines raise CI time and flakiness; `main` rules (D11) bind the
@@ -38,7 +40,7 @@ choices are approved with their documents and bind the same way.
 - D13 strict: without GitHub Pages the `main` gate fails with a named cause.
 - D14 Renovate commits: one line, `chore: ...`, lowercase, no scope, no body.
 
-Owner manual steps: switch local Node to 24.22.3 or newer before US1; `npx playwright install
+Owner manual steps: `npx playwright install
 chromium firefox webkit` once; install the Renovate app (US9); after US7, the ruleset on `main` and
 auto-merge. Full list: plan section 7.
 
