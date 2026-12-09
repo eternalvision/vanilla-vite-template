@@ -79,7 +79,7 @@ export default defineConfig(({ mode }) => {
           entryFileNames: 'js/[name]-[hash].js',
           chunkFileNames: 'js/[name]-[hash].js',
           assetFileNames: assetFileNamer,
-          codeSplitting: { groups: [{ name: chunkSplitter }] },
+          codeSplitting: { groups: [{ name: chunkSplitter, debugName: 'vendor' }] },
         },
       },
     },

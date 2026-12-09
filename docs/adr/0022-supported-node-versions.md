@@ -2,9 +2,7 @@
 
 ## Status
 
-Accepted — 2026-12-09
-
-Amends the Node statements of the README and of ADR-0006 (CI ran on Node 22 and 24, floor 22.12).
+Accepted — 2026-12-09. Amends no ADR; it replaces the comment in `ci.yml` and the Node line of the README.
 
 ## Context
 
