@@ -72,14 +72,14 @@ export default defineConfig(({ mode }) => {
       minify: 'oxc',
       cssMinify: 'lightningcss',
       chunkSizeWarningLimit: 500,
-      rollupOptions: {
+      rolldownOptions: {
         // every *.html in the project root is a page; nothing to register
         input: findHtmlEntries(rootDir),
         output: {
           entryFileNames: 'js/[name]-[hash].js',
           chunkFileNames: 'js/[name]-[hash].js',
           assetFileNames: assetFileNamer,
-          manualChunks: chunkSplitter,
+          codeSplitting: { groups: [{ name: chunkSplitter }] },
         },
       },
     },
