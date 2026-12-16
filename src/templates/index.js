@@ -1,12 +1,12 @@
-import { html } from '@/lib/html.js';
-import { header } from './header.js';
-import { footer } from './footer.js';
+import { html } from "@/lib/html.js";
+import { header } from "./header.js";
+import { footer } from "./footer.js";
 
-export { about } from './about.js';
-export { home } from './home.js';
-export { header } from './header.js';
-export { nav } from './nav.js';
-export { footer } from './footer.js';
+export { about } from "./about.js";
+export { home } from "./home.js";
+export { header } from "./header.js";
+export { nav } from "./nav.js";
+export { footer } from "./footer.js";
 
 /**
  * Page shell shared by every entry point. A pure function of its props, so a

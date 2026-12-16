@@ -10,18 +10,18 @@
  * It costs about 0.4 kB gzipped and removes a render-blocking request.
  */
 
-import i18next from 'i18next';
-import HttpBackend from 'i18next-http-backend';
-import LanguageDetector from 'i18next-browser-languagedetector';
+import i18next from "i18next";
+import HttpBackend from "i18next-http-backend";
+import LanguageDetector from "i18next-browser-languagedetector";
 
-import fallbackCommon from '../public/locales/en/common.json';
+import fallbackCommon from "../public/locales/en/common.json";
 
 /** Languages shipped with the template. Add a folder under `public/locales` to extend. */
-export const SUPPORTED_LANGUAGES = /** @type {const} */ (['en', 'uk', 'ru']);
+export const SUPPORTED_LANGUAGES = /** @type {const} */ (["en", "uk", "ru"]);
 
-export const FALLBACK_LANGUAGE = 'en';
+export const FALLBACK_LANGUAGE = "en";
 
-export const DEFAULT_NAMESPACE = 'common';
+export const DEFAULT_NAMESPACE = "common";
 
 /** @type {Promise<import('i18next').TFunction>} */
 export const i18nReady = i18next
@@ -31,11 +31,11 @@ export const i18nReady = i18next
     fallbackLng: FALLBACK_LANGUAGE,
     supportedLngs: [...SUPPORTED_LANGUAGES],
     // strips region subtags, so `en-US` resolves to `en`
-    load: 'languageOnly',
+    load: "languageOnly",
     ns: [DEFAULT_NAMESPACE],
     defaultNS: DEFAULT_NAMESPACE,
     // noisy in dev, silent in tests
-    debug: import.meta.env.DEV && import.meta.env.MODE !== 'test',
+    debug: import.meta.env.DEV && import.meta.env.MODE !== "test",
     resources: {
       [FALLBACK_LANGUAGE]: { [DEFAULT_NAMESPACE]: fallbackCommon },
     },
@@ -49,9 +49,9 @@ export const i18nReady = i18next
       loadPath: `${import.meta.env.BASE_URL}locales/{{lng}}/{{ns}}.json`,
     },
     detection: {
-      order: ['querystring', 'localStorage', 'cookie', 'navigator'],
-      lookupQuerystring: 'lng',
-      caches: ['localStorage', 'cookie'],
+      order: ["querystring", "localStorage", "cookie", "navigator"],
+      lookupQuerystring: "lng",
+      caches: ["localStorage", "cookie"],
     },
   });
 

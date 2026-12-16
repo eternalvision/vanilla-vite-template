@@ -10,9 +10,9 @@
  * @returns {string} normalized base, defaulting to `/`
  */
 export const normalizeBasePath = (value) => {
-  const trimmed = (value ?? '').trim();
+  const trimmed = (value ?? "").trim();
 
-  if (!trimmed || trimmed === '/') return '/';
+  if (!trimmed || trimmed === "/") return "/";
 
-  return `/${trimmed.replace(/^\/+|\/+$/g, '')}/`;
+  return `/${trimmed.replace(/^\/+|\/+$/g, "")}/`;
 };

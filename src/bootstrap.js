@@ -4,12 +4,12 @@
  * `update()` to call whenever its state changes.
  */
 
-import '@/tailwind.css';
-import '@/styles/app.css';
+import "@/tailwind.css";
+import "@/styles/app.css";
 
-import i18next, { SUPPORTED_LANGUAGES } from '@/i18n.js';
-import { renderInto, withPreservedView } from '@/lib/dom.js';
-import { layout } from '@/templates';
+import i18next, { SUPPORTED_LANGUAGES } from "@/i18n.js";
+import { renderInto, withPreservedView } from "@/lib/dom.js";
+import { layout } from "@/templates";
 
 /**
  * @typedef {object} PageContext
@@ -26,8 +26,8 @@ import { layout } from '@/templates';
  * @param {{ titleKey?: string }} [options]
  * @returns {{ root: HTMLElement, update: () => void }}
  */
-export const startApp = (renderContent, { titleKey = 'app.title' } = {}) => {
-  const root = document.getElementById('app');
+export const startApp = (renderContent, { titleKey = "app.title" } = {}) => {
+  const root = document.getElementById("app");
 
   if (!root) {
     throw new Error('Mount point "#app" not found in the HTML entry point');
@@ -52,17 +52,17 @@ export const startApp = (renderContent, { titleKey = 'app.title' } = {}) => {
     });
   };
 
-  root.addEventListener('click', (event) => {
+  root.addEventListener("click", (event) => {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
 
-    const button = /** @type {HTMLElement | null} */ (target.closest('[data-language]'));
+    const button = /** @type {HTMLElement | null} */ (target.closest("[data-language]"));
 
     if (button?.dataset.language) void i18next.changeLanguage(button.dataset.language);
   });
 
-  i18next.on('languageChanged', update);
+  i18next.on("languageChanged", update);
   update();
 
   return { root, update };

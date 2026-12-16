@@ -1,4 +1,4 @@
-import { html } from '@/lib/html.js';
+import { html } from "@/lib/html.js";
 
 /**
  * One switcher button.
@@ -31,9 +31,9 @@ const languageButton = ({ code, current }) => html`
  * @returns {import('@/lib/html.js').RawHtml}
  */
 export const nav = ({ t, languages, language }) => html`
-  <nav class="flex items-center gap-1" aria-label="${t('nav.languages')}">
+  <nav class="flex items-center gap-1" aria-label="${t("nav.languages")}">
     ${languages.map((code) =>
-      languageButton({ code, current: code === language ? 'true' : 'false' }),
+      languageButton({ code, current: code === language ? "true" : "false" }),
     )}
   </nav>
 `;

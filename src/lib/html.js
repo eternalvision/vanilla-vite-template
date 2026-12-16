@@ -7,11 +7,11 @@
 
 /** @type {Record<string, string>} */
 const ESCAPE_MAP = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
 };
 
 /**
@@ -52,9 +52,9 @@ export const raw = (value) => new RawHtml(value);
  * @returns {string}
  */
 const stringify = (value) => {
-  if (value === null || value === undefined || value === false) return '';
+  if (value === null || value === undefined || value === false) return "";
   if (value instanceof RawHtml) return value.value;
-  if (Array.isArray(value)) return value.map(stringify).join('');
+  if (Array.isArray(value)) return value.map(stringify).join("");
   return escapeHtml(value);
 };
 

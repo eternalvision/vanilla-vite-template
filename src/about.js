@@ -3,7 +3,7 @@
  * this module is what its script tag points at.
  */
 
-import { startApp } from '@/bootstrap.js';
-import { about } from '@/templates';
+import { startApp } from "@/bootstrap.js";
+import { about } from "@/templates";
 
-startApp(({ t }) => about({ t }), { titleKey: 'about.title' });
+startApp(({ t }) => about({ t }), { titleKey: "about.title" });

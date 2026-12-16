@@ -1,5 +1,5 @@
-import { html } from '@/lib/html.js';
-import { nav } from './nav.js';
+import { html } from "@/lib/html.js";
+import { nav } from "./nav.js";
 
 /**
  * @param {{ t: import('i18next').TFunction, languages: readonly string[], language: string }} props
@@ -13,7 +13,7 @@ export const header = ({ t, languages, language }) => html`
       <a href="${import.meta.env.BASE_URL}" class="flex items-center gap-2">
         <img src="${import.meta.env.BASE_URL}logo.svg" alt="" width="28" height="28" />
         <span class="text-sm font-semibold tracking-tight whitespace-nowrap sm:text-base">
-          ${t('app.name')}
+          ${t("app.name")}
         </span>
       </a>
 
@@ -21,7 +21,7 @@ export const header = ({ t, languages, language }) => html`
         <a
           href="${import.meta.env.BASE_URL}about.html"
           class="text-sm text-slate-500 underline-offset-4 hover:underline dark:text-slate-400">
-          ${t('nav.about')}
+          ${t("nav.about")}
         </a>
         ${nav({ t, languages, language })}
       </div>

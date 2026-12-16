@@ -1,4 +1,4 @@
-declare module 'virtual:app-meta' {
+declare module "virtual:app-meta" {
   /** Project identity injected at build time from package.json. */
   export const APP_META: {
     name: string;

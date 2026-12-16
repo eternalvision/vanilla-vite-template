@@ -3,8 +3,8 @@
  * lives in `package.json`, and the rest of the project reads it from here.
  */
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * @typedef {object} AppMeta
@@ -24,22 +24,22 @@ import { join } from 'node:path';
  */
 export const normalizeRepositoryUrl = (repository) => {
   const raw =
-    typeof repository === 'string'
+    typeof repository === "string"
       ? repository
-      : typeof repository === 'object' && repository !== null && 'url' in repository
+      : typeof repository === "object" && repository !== null && "url" in repository
         ? String(/** @type {{ url: unknown }} */ (repository).url)
-        : '';
+        : "";
 
-  if (!raw) return '';
+  if (!raw) return "";
 
   // git@github.com:owner/repo.git
   const sshMatch = raw.match(/^git@([^:]+):(.+)$/);
   const url = sshMatch ? `https://${sshMatch[1]}/${sshMatch[2]}` : raw;
 
   return url
-    .replace(/^git\+/, '')
-    .replace(/^git:\/\//, 'https://')
-    .replace(/\.git$/, '');
+    .replace(/^git\+/, "")
+    .replace(/^git:\/\//, "https://")
+    .replace(/\.git$/, "");
 };
 
 /**
@@ -49,12 +49,12 @@ export const normalizeRepositoryUrl = (repository) => {
  * @returns {string}
  */
 export const normalizeAuthor = (author) => {
-  if (typeof author === 'string') return author.replace(/\s*[<(].*$/, '').trim();
-  if (typeof author === 'object' && author !== null && 'name' in author) {
+  if (typeof author === "string") return author.replace(/\s*[<(].*$/, "").trim();
+  if (typeof author === "object" && author !== null && "name" in author) {
     return String(/** @type {{ name: unknown }} */ (author).name);
   }
 
-  return '';
+  return "";
 };
 
 /**
@@ -62,11 +62,11 @@ export const normalizeAuthor = (author) => {
  * @returns {AppMeta}
  */
 export const createAppMeta = (pkg) => ({
-  name: String(pkg.name ?? ''),
-  description: String(pkg.description ?? ''),
+  name: String(pkg.name ?? ""),
+  description: String(pkg.description ?? ""),
   author: normalizeAuthor(pkg.author),
   repositoryUrl: normalizeRepositoryUrl(pkg.repository),
-  license: String(pkg.license ?? ''),
+  license: String(pkg.license ?? ""),
 });
 
 /**
@@ -74,7 +74,7 @@ export const createAppMeta = (pkg) => ({
  * @returns {AppMeta}
  */
 export const readAppMeta = (rootDir) =>
-  createAppMeta(JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8')));
+  createAppMeta(JSON.parse(readFileSync(join(rootDir, "package.json"), "utf8")));
 
 /**
  * Rewrites the copyright holder in an MIT-style licence, leaving the year (or

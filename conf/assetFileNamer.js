@@ -1,4 +1,4 @@
-const pattern = '[name]-[hash][extname]';
+const pattern = "[name]-[hash][extname]";
 
 /** Output folder per asset family. Keeps `dist/` browsable instead of one flat pile. */
 const map = {

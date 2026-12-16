@@ -1,11 +1,11 @@
-import { html } from '@/lib/html.js';
+import { html } from "@/lib/html.js";
 
 /**
  * Feature cards. Each id maps to a `features.<id>.*` key in the locale files.
  *
  * @type {readonly string[]}
  */
-const FEATURE_IDS = ['build', 'styles', 'i18n', 'quality'];
+const FEATURE_IDS = ["build", "styles", "i18n", "quality"];
 
 /**
  * @typedef {object} HomeState
@@ -23,9 +23,9 @@ const FEATURE_IDS = ['build', 'styles', 'i18n', 'quality'];
 export const home = ({ t, state }) => html`
   <main class="mx-auto max-w-3xl px-6 py-16">
     <section class="text-center">
-      <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">${t('hero.title')}</h1>
+      <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">${t("hero.title")}</h1>
       <p class="mx-auto mt-4 max-w-xl text-lg text-slate-600 dark:text-slate-400">
-        ${t('hero.subtitle')}
+        ${t("hero.subtitle")}
       </p>
     </section>
 
@@ -47,7 +47,7 @@ export const home = ({ t, state }) => html`
     <section
       class="mt-14 flex flex-col items-center gap-3 rounded-xl bg-slate-100 p-8 text-center
         dark:bg-slate-900">
-      <p class="text-sm text-slate-600 dark:text-slate-400">${t('demo.hint')}</p>
+      <p class="text-sm text-slate-600 dark:text-slate-400">${t("demo.hint")}</p>
 
       <input
         type="text"
@@ -56,12 +56,12 @@ export const home = ({ t, state }) => html`
         value="${state.name}"
         autocomplete="off"
         spellcheck="false"
-        placeholder="${t('demo.label')}"
-        aria-label="${t('demo.label')}"
+        placeholder="${t("demo.label")}"
+        aria-label="${t("demo.label")}"
         class="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-center
           dark:border-slate-700 dark:bg-slate-950" />
 
-      <p class="text-lg font-medium">${t('demo.greeting', { name: state.name || '…' })}</p>
+      <p class="text-lg font-medium">${t("demo.greeting", { name: state.name || "…" })}</p>
 
       <button
         type="button"
@@ -69,7 +69,7 @@ export const home = ({ t, state }) => html`
         data-focus-key="counter"
         class="rounded-lg bg-slate-900 px-5 py-2.5 font-medium text-white transition-transform
           hover:scale-105 active:scale-95 dark:bg-slate-100 dark:text-slate-900">
-        ${t('demo.clicks', { count: state.count })}
+        ${t("demo.clicks", { count: state.count })}
       </button>
     </section>
   </main>

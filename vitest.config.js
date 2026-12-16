@@ -5,27 +5,27 @@
  * pipeline, no dev server.
  */
 
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
 
-import { appMetaPlugin } from './conf/index.js';
+import { appMetaPlugin } from "./conf/index.js";
 
 export default defineConfig({
   plugins: [appMetaPlugin()],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
   test: {
     globals: false,
-    environment: 'jsdom',
-    include: ['tests/**/*.test.js', 'src/**/*.test.js'],
+    environment: "jsdom",
+    include: ["tests/**/*.test.js", "src/**/*.test.js"],
     coverage: {
-      provider: 'v8',
-      reporter: ['text', 'html', 'lcov'],
-      include: ['src/**/*.js', 'conf/**/*.js'],
-      exclude: ['src/main.js'],
+      provider: "v8",
+      reporter: ["text", "html", "lcov"],
+      include: ["src/**/*.js", "conf/**/*.js"],
+      exclude: ["src/main.js"],
     },
   },
 });

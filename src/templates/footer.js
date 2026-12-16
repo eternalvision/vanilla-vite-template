@@ -1,6 +1,6 @@
-import { APP_META } from 'virtual:app-meta';
+import { APP_META } from "virtual:app-meta";
 
-import { html } from '@/lib/html.js';
+import { html } from "@/lib/html.js";
 
 /**
  * @param {{ t: import('i18next').TFunction, year: number }} props
@@ -20,7 +20,7 @@ export const footer = ({ t, year }) => html`
             rel="noopener noreferrer"
             target="_blank"
             class="underline-offset-4 hover:underline">
-            ${t('footer.source')}
+            ${t("footer.source")}
           </a>
         `
       }

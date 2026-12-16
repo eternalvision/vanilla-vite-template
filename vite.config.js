@@ -10,10 +10,10 @@
  * domain root and under a sub-path such as GitHub project pages.
  */
 
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
-import tailwindcss from '@tailwindcss/vite';
-import { visualizer } from 'rollup-plugin-visualizer';
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import { visualizer } from "rollup-plugin-visualizer";
 
 import {
   appMetaPlugin,
@@ -21,29 +21,29 @@ import {
   chunkSplitter,
   findHtmlEntries,
   normalizeBasePath,
-} from './conf/index.js';
+} from "./conf/index.js";
 
-const rootDir = fileURLToPath(new URL('.', import.meta.url));
-const srcDir = fileURLToPath(new URL('./src', import.meta.url));
+const rootDir = fileURLToPath(new URL(".", import.meta.url));
+const srcDir = fileURLToPath(new URL("./src", import.meta.url));
 
 // GitHub project pages are served from /<repo>/, so the deploy workflow sets BASE_PATH
 const base = normalizeBasePath(process.env.BASE_PATH);
 
 export default defineConfig(({ mode }) => {
-  const isAnalyze = mode === 'analyze';
+  const isAnalyze = mode === "analyze";
 
   return {
     base,
-    publicDir: 'public',
-    cacheDir: 'node_modules/.vite',
+    publicDir: "public",
+    cacheDir: "node_modules/.vite",
 
     plugins: [
       appMetaPlugin(),
       tailwindcss(),
       isAnalyze &&
         visualizer({
-          filename: 'dist/stats.html',
-          template: 'treemap',
+          filename: "dist/stats.html",
+          template: "treemap",
           gzipSize: true,
           brotliSize: true,
         }),
@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => {
 
     resolve: {
       alias: {
-        '@': srcDir,
+        "@": srcDir,
       },
     },
 
@@ -64,27 +64,27 @@ export default defineConfig(({ mode }) => {
     },
 
     build: {
-      outDir: 'dist',
+      outDir: "dist",
       emptyOutDir: true,
       // keeps the analyze report meaningful without shipping maps to production
       sourcemap: isAnalyze,
       // Vite 8 defaults: oxc for JS, Lightning CSS for CSS
-      minify: 'oxc',
-      cssMinify: 'lightningcss',
+      minify: "oxc",
+      cssMinify: "lightningcss",
       chunkSizeWarningLimit: 500,
       rollupOptions: {
         // every *.html in the project root is a page; nothing to register
         input: findHtmlEntries(rootDir),
         output: {
-          entryFileNames: 'js/[name]-[hash].js',
-          chunkFileNames: 'js/[name]-[hash].js',
+          entryFileNames: "js/[name]-[hash].js",
+          chunkFileNames: "js/[name]-[hash].js",
           assetFileNames: assetFileNamer,
           manualChunks: chunkSplitter,
         },
       },
     },
 
-    envDir: '.',
-    envPrefix: 'VITE_',
+    envDir: ".",
+    envPrefix: "VITE_",
   };
 });

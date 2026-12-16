@@ -20,9 +20,9 @@ translations are now available synchronously at first render.
 Templates call `t()` directly:
 
 ```js
-html`<h1>${t('hero.title')}</h1>
-  <p>${t('demo.greeting', { name })}</p>
-  <button>${t('demo.clicks', { count })}</button>`;
+html`<h1>${t("hero.title")}</h1>
+  <p>${t("demo.greeting", { name })}</p>
+  <button>${t("demo.clicks", { count })}</button>`;
 ```
 
 Pages re-render on language change and on state change, through one `update()` that preserves

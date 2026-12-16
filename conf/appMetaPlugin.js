@@ -12,9 +12,9 @@
  * social-media crawlers need — they do not resolve relative image URLs.
  */
 
-import { readAppMeta } from './appMeta.js';
+import { readAppMeta } from "./appMeta.js";
 
-const VIRTUAL_ID = 'virtual:app-meta';
+const VIRTUAL_ID = "virtual:app-meta";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
 /**
@@ -25,13 +25,13 @@ export const appMetaPlugin = ({ root = process.cwd() } = {}) => {
   const meta = readAppMeta(root);
 
   /** Resolved by Vite; always starts and ends with a slash. */
-  let base = '/';
+  let base = "/";
 
   /** Origin of the deployed site, e.g. `https://owner.github.io`; set by CI. */
-  const siteUrl = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+  const siteUrl = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
 
   return {
-    name: 'app-meta',
+    name: "app-meta",
 
     configResolved(config) {
       base = config.base;
@@ -52,51 +52,51 @@ export const appMetaPlugin = ({ root = process.cwd() } = {}) => {
 
       /** @type {Record<string, string>} */
       const placeholders = {
-        '%APP_NAME%': meta.name,
-        '%APP_DESCRIPTION%': meta.description,
-        '%APP_AUTHOR%': meta.author,
-        '%APP_BASE%': base,
-        '%APP_URL%': absolute,
+        "%APP_NAME%": meta.name,
+        "%APP_DESCRIPTION%": meta.description,
+        "%APP_AUTHOR%": meta.author,
+        "%APP_BASE%": base,
+        "%APP_URL%": absolute,
       };
 
       /** @type {import('vite').HtmlTagDescriptor[]} */
       const tags = [
         // charset must come first in the document; injecting it keeps pages minimal
-        { tag: 'meta', attrs: { charset: 'UTF-8' } },
+        { tag: "meta", attrs: { charset: "UTF-8" } },
         {
-          tag: 'meta',
-          attrs: { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+          tag: "meta",
+          attrs: { name: "viewport", content: "width=device-width, initial-scale=1" },
         },
-        { tag: 'meta', attrs: { name: 'description', content: meta.description } },
-        { tag: 'meta', attrs: { name: 'author', content: meta.author } },
-        { tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' } },
+        { tag: "meta", attrs: { name: "description", content: meta.description } },
+        { tag: "meta", attrs: { name: "author", content: meta.author } },
+        { tag: "meta", attrs: { name: "color-scheme", content: "light dark" } },
         {
-          tag: 'meta',
+          tag: "meta",
           attrs: {
-            name: 'theme-color',
-            content: '#ffffff',
-            media: '(prefers-color-scheme: light)',
+            name: "theme-color",
+            content: "#ffffff",
+            media: "(prefers-color-scheme: light)",
           },
         },
         {
-          tag: 'meta',
-          attrs: { name: 'theme-color', content: '#020617', media: '(prefers-color-scheme: dark)' },
+          tag: "meta",
+          attrs: { name: "theme-color", content: "#020617", media: "(prefers-color-scheme: dark)" },
         },
-        { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
-        { tag: 'meta', attrs: { property: 'og:title', content: meta.name } },
-        { tag: 'meta', attrs: { property: 'og:description', content: meta.description } },
-        { tag: 'meta', attrs: { property: 'og:image', content: `${absolute}og-image.png` } },
-        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
-        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
-        { tag: 'meta', attrs: { name: 'twitter:image', content: `${absolute}og-image.png` } },
-        { tag: 'link', attrs: { rel: 'icon', href: `${base}logo.svg`, type: 'image/svg+xml' } },
-        { tag: 'link', attrs: { rel: 'manifest', href: `${base}site.webmanifest` } },
+        { tag: "meta", attrs: { property: "og:type", content: "website" } },
+        { tag: "meta", attrs: { property: "og:title", content: meta.name } },
+        { tag: "meta", attrs: { property: "og:description", content: meta.description } },
+        { tag: "meta", attrs: { property: "og:image", content: `${absolute}og-image.png` } },
+        { tag: "meta", attrs: { property: "og:image:width", content: "1200" } },
+        { tag: "meta", attrs: { property: "og:image:height", content: "630" } },
+        { tag: "meta", attrs: { name: "twitter:card", content: "summary_large_image" } },
+        { tag: "meta", attrs: { name: "twitter:image", content: `${absolute}og-image.png` } },
+        { tag: "link", attrs: { rel: "icon", href: `${base}logo.svg`, type: "image/svg+xml" } },
+        { tag: "link", attrs: { rel: "manifest", href: `${base}site.webmanifest` } },
       ];
 
       // a page may set its own <title>; otherwise it gets the project name
       if (!/<title[\s>]/i.test(html)) {
-        tags.push({ tag: 'title', children: meta.name });
+        tags.push({ tag: "title", children: meta.name });
       }
 
       const filled = Object.entries(placeholders).reduce(
@@ -104,7 +104,7 @@ export const appMetaPlugin = ({ root = process.cwd() } = {}) => {
         html,
       );
 
-      return { html: filled, tags: tags.map((tag) => ({ ...tag, injectTo: 'head-prepend' })) };
+      return { html: filled, tags: tags.map((tag) => ({ ...tag, injectTo: "head-prepend" })) };
     },
   };
 };

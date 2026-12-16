@@ -79,7 +79,7 @@ Left to change by hand, because they are content rather than identity:
 To read the identity from your own code:
 
 ```js
-import { APP_META } from 'virtual:app-meta';
+import { APP_META } from "virtual:app-meta";
 
 console.log(APP_META.name, APP_META.repositoryUrl);
 ```
@@ -153,7 +153,7 @@ Templates are functions returning markup from the `html` tag. Interpolated value
 unless wrapped in `raw()`:
 
 ```js
-import { html } from '@/lib/html.js';
+import { html } from "@/lib/html.js";
 
 export const card = ({ title, items }) => html`
   <article>
@@ -183,10 +183,10 @@ Every `*.html` file in the project root is a page — there is no build config t
 2. Create `src/blog.js`:
 
    ```js
-   import { startApp } from '@/bootstrap.js';
-   import { html } from '@/lib/html.js';
+   import { startApp } from "@/bootstrap.js";
+   import { html } from "@/lib/html.js";
 
-   startApp(({ t }) => html`<main>${t('blog.title')}</main>`);
+   startApp(({ t }) => html`<main>${t("blog.title")}</main>`);
    ```
 
 That is the whole procedure. A page's HTML is nine lines, because the shared `<head>` — description,
@@ -217,12 +217,12 @@ State is a plain object. Change it, call `update()`, and the page re-renders wit
 scroll position preserved:
 
 ```js
-const state = { name: '', count: 0 };
+const state = { name: "", count: 0 };
 
 const app = startApp(({ t }) => home({ t, state }));
 
-app.root.addEventListener('input', (event) => {
-  if (event.target.dataset.field !== 'name') return;
+app.root.addEventListener("input", (event) => {
+  if (event.target.dataset.field !== "name") return;
 
   state.name = event.target.value;
   app.update();
@@ -250,9 +250,9 @@ Call `t()` in the template. Interpolation, plurals and translated attributes all
 
 ```js
 html`
-  <h1>${t('hero.title')}</h1>
-  <p>${t('demo.greeting', { name })}</p>
-  <button aria-label="${t('nav.languages')}">${t('demo.clicks', { count })}</button>
+  <h1>${t("hero.title")}</h1>
+  <p>${t("demo.greeting", { name })}</p>
+  <button aria-label="${t("nav.languages")}">${t("demo.clicks", { count })}</button>
 `;
 ```
 
@@ -296,7 +296,7 @@ Tailwind v4 is configured from CSS. Design tokens live in `@theme` in
 ```css
 @theme {
   --color-brand: oklch(0.62 0.19 258);
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
@@ -317,7 +317,7 @@ package and import only the variant you use:
 
 ```js
 // one variant, not the whole family
-import 'material-icons/iconfont/outlined.css';
+import "material-icons/iconfont/outlined.css";
 ```
 
 For flags, prefer inlining the handful of SVGs you actually render over importing
@@ -328,7 +328,7 @@ For flags, prefer inlining the handful of SVGs you actually render over importin
 Vitest runs in jsdom with `globals: false`, so imports are explicit:
 
 ```js
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 ```
 
 Specs live in `tests/` or beside a module as `*.test.js`. Coverage is collected with V8 and reported

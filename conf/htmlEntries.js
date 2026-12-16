@@ -3,8 +3,8 @@
  * build config: drop `blog.html` next to `index.html` and it is a page.
  */
 
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Turns a list of file names into Rollup's input map.
@@ -16,9 +16,9 @@ import { join } from 'node:path';
 export const toEntryMap = (fileNames, rootDir) =>
   Object.fromEntries(
     fileNames
-      .filter((name) => name.endsWith('.html'))
+      .filter((name) => name.endsWith(".html"))
       .sort()
-      .map((name) => [name.slice(0, -'.html'.length), join(rootDir, name)]),
+      .map((name) => [name.slice(0, -".html".length), join(rootDir, name)]),
   );
 
 /**

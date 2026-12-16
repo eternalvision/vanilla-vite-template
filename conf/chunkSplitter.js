@@ -8,4 +8,4 @@
  * @param {string} id absolute module id
  * @returns {string | undefined} chunk name, or undefined to leave placement to the bundler
  */
-export const chunkSplitter = (id) => (id.includes('node_modules') ? 'vendor' : undefined);
+export const chunkSplitter = (id) => (id.includes("node_modules") ? "vendor" : undefined);
