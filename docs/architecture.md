@@ -46,10 +46,11 @@ graph TD
     I18n -->|"languageChanged"| Boot
 ```
 
-Templates call `t()` as they render, so there is no separate translation pass. A language change or
-a state change goes through the same `update()`, which re-renders the page and restores focus, caret
-and scroll position. Interaction runs through delegated listeners on the root, so re-rendering never
-unbinds a handler.
+Templates call `t()` as they render, so there is no separate translation pass. The shell (header, footer, `<html lang>`, title) renders on start and on `languageChanged`. A state
+change goes through `update()`, which replaces only `[data-region="content"]` and restores focus,
+caret and scroll position; the header and the footer stay the same nodes
+([ADR-0015](adr/0015-shell-and-content-region.md)). Interaction runs through delegated listeners on
+the root, so re-rendering never unbinds a handler.
 
 ## Build structure
 
@@ -75,7 +76,7 @@ graph LR
 | A locale file 404s                           | i18next falls back to the bundled `en`      | `fallbackLng`, `supportedLngs`, `load: 'languageOnly'`, and bundled fallback resources                                     |
 | A translation contains markup                | Rendered as literal text                    | Translations are written with `textContent`, never `innerHTML` (covered by a test)                                         |
 | A template interpolates user input           | Escaped                                     | `html` escapes by default; bypassing it requires an explicit `raw()`                                                       |
-| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedFocus` + `data-focus-key` (covered by tests)                                                                 |
+| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedView` + `data-focus-key` (covered by tests)                                                                  |
 | A stale element reference is reused          | Silent no-op on the detached node           | Documented; the demo re-queries after every update                                                                         |
 | A dependency bloats the bundle               | Build warns above 500 kB per chunk          | `npm run analyze` produces a treemap at `dist/stats.html`                                                                  |
 | `LICENSE` or the manifest is edited by hand  | They drift from `package.json`              | `npm run sync:meta:check` fails the gate locally and in CI                                                                 |

@@ -1,9 +1,12 @@
 /**
  * Targeted DOM updates.
  *
- * The layout is rendered once. When state changes, re-render the smallest
- * region that owns it rather than the whole page — replacing markup discards
- * focus, caret position, and scroll state inside it.
+ * The shell (header, footer) renders on start and when the language changes.
+ * When page state changes, `startApp` re-renders only the content region
+ * (`[data-region="content"]`) through `renderInto` — replacing markup discards
+ * focus, caret position, and scroll state inside it, so the update runs inside
+ * `withPreservedView`. Use `renderInto` on a smaller region of your own the same
+ * way when the content region is still too large to replace.
  *
  * This is deliberately not a rendering framework: there is no diffing and no
  * reactivity. It covers a region small enough that replacing it is cheap. If an
