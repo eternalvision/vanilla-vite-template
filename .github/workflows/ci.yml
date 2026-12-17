@@ -6,9 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer run cancels an older one only on a pull request. A run in progress on `main` is never
+# cancelled, so a deploy in progress finishes; a run still queued behind it is replaced by a newer
+# push (the `deploy` job also holds its own `pages` group).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -19,16 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    # `pages: read` is for the Pages lookup of the Node 26 leg (GET /repos/{owner}/{repo}/pages)
+    permissions:
+      contents: read
+      pages: read
+
     strategy:
       fail-fast: false
       matrix:
-        # the oldest supported line (floor 24.15.0, see ADR-0022) and the current release
+        # the oldest supported line (floor 24.15.0, see ADR-0022) and the current release; the
+        # Node 26 leg builds the site that is published
         node: [24, 26]
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -52,12 +61,73 @@ jobs:
         run: npm run test:coverage
 
       - name: Build
+        if: matrix.node == 24
         run: npm run build
 
-      - name: Upload build output
-        if: matrix.node == 24
-        uses: actions/upload-artifact@v4
+      # Pull requests never call the Pages API. Where Pages is not enabled this step fails the leg
+      # on purpose (see the Deployment part of the README for the two exits).
+      - name: Read the Pages origin
+        id: pages
+        if: matrix.node == 26 && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      - name: Build for Pages
+        if: matrix.node == 26
+        # project pages are served from https://<owner>.github.io/<repo>/
+        env:
+          BASE_PATH: ${{ github.event.repository.name }}
+          # absolute URLs for social-media crawlers, which ignore relative ones; empty (unset) on
+          # pull requests, where the lookup step is skipped
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+        run: npm run build
+
+      - name: Upload the Pages artifact
+        if: matrix.node == 26
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: dist
           path: dist
+          # kept as long as the plain `dist` artifact was, so a deploy can be re-run within a week
           retention-days: 7
+
+  # One required check for the rule on `main`. It always runs and is green only when every job it
+  # needs finished with exactly `success`; a skipped or cancelled leg is red here.
+  gate:
+    name: gate
+    needs: [verify]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Require every needed job to succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'length > 0 and all(.[]; .result == "success")' > /dev/null
+
+  # Publishes the build that `verify` uploaded: no checkout, no install, no build.
+  deploy:
+    name: Deploy
+    needs: [verify]
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      pages: write
+      id-token: write
+
+    # Let a running deploy finish rather than cancelling it mid-publish.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
