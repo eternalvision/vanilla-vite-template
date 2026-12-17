@@ -4,6 +4,7 @@ import { footer } from './footer.js';
 
 export { about } from './about.js';
 export { home } from './home.js';
+export { notFound } from './notFound.js';
 export { header } from './header.js';
 export { nav } from './nav.js';
 export { footer } from './footer.js';
