@@ -106,8 +106,7 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 
 ```
 ├── .github/workflows/
-│   ├── ci.yml                 # lint, format, typecheck, coverage, build (Node 24 + 26)
-│   └── deploy.yml             # build with BASE_PATH and publish to GitHub Pages
+│   └── ci.yml                 # verify (Node 24 + 26), gate, deploy to GitHub Pages
 ├── .husky/                    # pre-commit (lint-staged), pre-push (typecheck + tests)
 ├── .npmrc                     # engine-strict: npm refuses an unsupported Node (ADR-0022)
 ├── conf/                      # build helpers used by vite.config.js
@@ -402,12 +401,28 @@ URL is required. The web manifest uses paths relative to itself, so it needs no 
 
 ### GitHub Pages
 
-`.github/workflows/deploy.yml` builds with `BASE_PATH` set to the repository name and `SITE_URL` set
-to the Pages origin, then publishes `dist/` on every push to `main`.
+The deploy is a job of `.github/workflows/ci.yml`, not a workflow of its own. The Node 26 leg of
+`verify` builds with `BASE_PATH` set to the repository name and `SITE_URL` set to the Pages origin
+and uploads `dist/` as the Pages artifact. The `deploy` job runs after every `verify` leg
+succeeded, on a push to `main` or a manual run on `main`, and only publishes that artifact: it has
+no checkout, install or build. A pull request never deploys and never reads the Pages origin, so
+its build runs with `SITE_URL` unset. The `gate` job is the one check that is green only when
+everything it needs succeeded.
 
 **One-time setup:** in the repository, open **Settings → Pages** and set **Source** to
 **GitHub Actions**. Without it, Pages keeps publishing the repository source, which serves the
 unbuilt HTML — placeholders in the title and a 404 for `/src/main.js`.
+
+**A repository without GitHub Pages.** Reading the Pages origin fails the Node 26 leg, and with it
+`gate`, on `main` and on manual runs, on purpose: a quiet failure would publish a build with
+relative Open Graph URLs and, where the template builds one, no sitemap. There are two exits:
+
+1. Enable Pages (the one-time setup above).
+2. Delete the `deploy` job and the "Read the Pages origin" step of `ci.yml`.
+
+The upload of the Pages artifact stays in both cases: it needs no Pages, and the browser tests
+of a later story will use it. Without the lookup step the build receives an empty `SITE_URL`, which counts as unset:
+relative Open Graph URLs and no sitemap.
 
 To preview a sub-path build locally:
 
