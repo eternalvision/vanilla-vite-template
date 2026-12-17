@@ -70,6 +70,54 @@ describe('startApp', () => {
     expect(current.selectionStart).toBe(2);
   });
 
+  it('leaves the header and the footer alone on update() and shows the new state', () => {
+    const app = start();
+    const header = app.root.querySelector('header');
+    const footer = app.root.querySelector('footer');
+
+    state.count = 5;
+    app.update();
+
+    expect(app.root.querySelector('header')).toBe(header);
+    expect(app.root.querySelector('footer')).toBe(footer);
+    expect(
+      app.root.querySelector('[data-region="content"] [data-action="increment"]'),
+    ).not.toBeNull();
+    expect(app.root.querySelector('[data-action="increment"]')?.textContent?.trim()).toBe(
+      '5 clicks',
+    );
+  });
+
+  it('keeps a focused language button as the active node across update()', () => {
+    const app = start();
+    const button = /** @type {HTMLElement} */ (app.root.querySelector('[data-language="ru"]'));
+
+    button.focus();
+    app.update();
+
+    expect(document.activeElement).toBe(button);
+    expect(app.root.contains(button)).toBe(true);
+  });
+
+  it('propagates a throwing renderContent and leaves the markup as it was', () => {
+    let broken = false;
+    const app = startApp(({ t }) => {
+      if (broken) throw new Error('render failed');
+
+      return home({ t, state });
+    });
+    const before = app.root.innerHTML;
+
+    broken = true;
+
+    try {
+      expect(() => app.update()).toThrow('render failed');
+      expect(app.root.innerHTML).toBe(before);
+    } finally {
+      broken = false;
+    }
+  });
+
   it('asks i18next to switch language when a switcher button is clicked', () => {
     const changeLanguage = vi.spyOn(i18next, 'changeLanguage').mockResolvedValue(i18next.t);
     const { root } = start();
