@@ -12,3 +12,4 @@ export {
   normalizeRepositoryUrl,
   readAppMeta,
 } from './appMeta.js';
+export { isUnknownPath, NOT_FOUND_PAGE } from './notFound.js';
