@@ -4,7 +4,7 @@ A Vite starter for **static, content-first sites** — landing pages, documentat
 small multi-page sites — built without a framework: plain JavaScript templating, Tailwind CSS v4,
 i18next, and Vitest, wired together, type-checked, and nothing more.
 
-A production build of the two pages it ships with is **139 kB across 14 files** (25 kB of gzipped
+A production build of the two pages it ships with is **131 kB across 13 files** (26 kB of gzipped
 JavaScript, 3.9 kB of gzipped CSS).
 
 ### What it is not
@@ -17,16 +17,16 @@ interdependent stateful views, reach for a framework instead; this template will
 
 ## Stack
 
-| Concern    | Choice                                                                        |
-| ---------- | ----------------------------------------------------------------------------- |
-| Build      | Vite 8 (rolldown bundler, oxc minifier, Lightning CSS), multi-page            |
-| Templating | Tagged template literals with automatic escaping (`src/lib/html.js`)          |
-| Updates    | One `update()` per page; only the content region is replaced                  |
-| Styles     | Tailwind CSS v4 via `@tailwindcss/vite`, configured in CSS; plain CSS globals |
-| i18n       | i18next, fallback language bundled, the rest fetched on demand                |
-| Tests      | Vitest 5 + jsdom 31, V8 coverage                                              |
-| Types      | JavaScript with JSDoc, checked by `tsc --noEmit`                              |
-| Quality    | ESLint 10 (flat config), Prettier, Husky + lint-staged, GitHub Actions        |
+| Concern    | Choice                                                                         |
+| ---------- | ------------------------------------------------------------------------------ |
+| Build      | Vite 8 (rolldown bundler, oxc minifier, Lightning CSS), multi-page             |
+| Templating | Tagged template literals with automatic escaping (`src/lib/html.js`)           |
+| Updates    | One `update()` per page; only the content region is replaced                   |
+| Styles     | Tailwind CSS v4 via `@tailwindcss/vite`, configured in CSS; plain CSS globals  |
+| i18n       | i18next, fallback language bundled, the rest loaded as hashed chunks on demand |
+| Tests      | Vitest 5 + jsdom 31, V8 coverage                                               |
+| Types      | JavaScript with JSDoc, checked by `tsc --noEmit`                               |
+| Quality    | ESLint 10 (flat config), Prettier, Husky + lint-staged, GitHub Actions         |
 
 Every non-obvious choice is recorded in [`docs/adr/`](docs/adr/); the system view is in
 [`docs/architecture.md`](docs/architecture.md).
@@ -72,7 +72,7 @@ your project.
 
 Left to change by hand, because they are content rather than identity:
 
-- `app.name` and `app.title` in `public/locales/*/common.json`
+- `app.name` and `app.title` in `src/locales/*/common.json`
 - `short_name` in `public/site.webmanifest` (it has its own length limit)
 - `public/logo.svg` and `public/og-image.png` (1200×630, used for link previews)
 
@@ -115,12 +115,12 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 │   ├── assetFileNamer.js      # output folder per asset type
 │   ├── basePath.js            # BASE_PATH normalization
 │   ├── chunkSplitter.js       # single vendor chunk
+│   ├── localeChunkNamer.js    # locale-<lng>-<ns> chunk names
 │   └── htmlEntries.js         # every *.html in the root becomes a page
 ├── docs/
 │   ├── architecture.md        # requirements, diagrams, failure modes, risks
 │   └── adr/                   # architecture decision records
 ├── public/
-│   ├── locales/{en,uk,ru}/    # translation namespaces, served as static JSON
 │   ├── logo.svg
 │   ├── og-image.png           # 1200×630 link preview
 │   ├── robots.txt
@@ -135,6 +135,7 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 │   ├── styles/app.css         # global rules Tailwind's preflight does not cover
 │   ├── tailwind.css           # Tailwind entry, @theme tokens
 │   ├── i18n.js                # i18next setup, fallback locale bundled
+│   ├── locales/{en,uk,ru}/    # translation namespaces, one JSON file each
 │   ├── bootstrap.js           # startApp: shell, translations, update()
 │   ├── main.js                # home page entry
 │   └── about.js               # about page entry
@@ -263,9 +264,14 @@ html`
 Values are escaped by the `html` tag, so a translation — or a user-supplied name inside one — can
 never inject markup.
 
-Translations are static JSON under `public/locales/{lng}/{ns}.json`. The fallback language (`en`) is
-bundled, so the first paint has real text; other languages are fetched on demand
-([ADR-0012](docs/adr/0012-bundle-the-fallback-locale.md)). Plural forms use i18next's suffixes, and
+Translations are JSON files under `src/locales/{lng}/{ns}.json`. The fallback language (`en`) is
+bundled, so the first paint has real text ([ADR-0012](docs/adr/0012-bundle-the-fallback-locale.md)).
+Every other language is a dynamic import that the build emits as its own hashed chunk, for example
+`js/locale-uk-common-<hash>.js`, fetched the first time that language is used
+([ADR-0016](docs/adr/0016-locales-as-hashed-dynamic-imports.md)). A chunk that fails to load is
+logged once (in dev, i18next's debug logger adds a line of its own) and the page stays in the fallback language. A tab left open across a deploy asks for a
+chunk name that no longer exists, so its language switch stays on English until the page is
+reloaded. Plural forms use i18next's suffixes, and
 each language may have as many as its grammar needs:
 
 ```json
@@ -277,7 +283,7 @@ each language may have as many as its grammar needs:
 }
 ```
 
-**To add a language:** create `public/locales/<code>/common.json` and add `<code>` to
+**To add a language:** create `src/locales/<code>/common.json` and add `<code>` to
 `SUPPORTED_LANGUAGES` in [`src/i18n.js`](src/i18n.js). A test fails if the files disagree about
 which keys exist — a missing translation falls back to English silently, which is exactly the kind
 of bug that surfaces months later.
@@ -285,8 +291,9 @@ of bug that surfaces months later.
 **To remove one:** delete its folder and its entry in that same array. The template ships `en`, `uk`
 and `ru` as sample content, not as a recommendation.
 
-**To remove i18next entirely** (it is most of the 64 kB vendor chunk): delete `src/i18n.js`, drop
-the three `i18next*` dependencies, replace the `t` in `src/bootstrap.js`'s page context with a
+**To remove i18next entirely** (it is most of the 57 kB vendor chunk): delete `src/i18n.js`,
+`src/locales/`, `conf/localeChunkNamer.js` (and its group in `vite.config.js`) and the tests that import
+them, drop the two `i18next*` dependencies, replace the `t` in `src/bootstrap.js`'s page context with a
 function returning literal strings, and delete the language switcher from `src/templates/nav.js`.
 
 Detection order is querystring (`?lng=uk`), `localStorage`, cookie, then browser settings, and the
@@ -373,8 +380,8 @@ below) and `SITE_URL`, which turns Open Graph image paths into the absolute URLs
 
 `dist/` is organised by asset type: `js/`, `styles/`, `icons/`, `images/`, `fonts/`, and `assets/`
 for everything else — all content-hashed. Third-party code lands in a single `vendor` chunk
-([ADR-0005](docs/adr/0005-single-vendor-chunk.md)), and code shared between pages is split out
-automatically. Chunks above 500 kB trigger a build warning; `npm run analyze` shows what is inside
+([ADR-0005](docs/adr/0005-single-vendor-chunk.md)), each non-fallback language is a
+`locale-<lng>-<ns>` chunk, and code shared between pages is split out automatically. Chunks above 500 kB trigger a build warning; `npm run analyze` shows what is inside
 them.
 
 ## Deployment

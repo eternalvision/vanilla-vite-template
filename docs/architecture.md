@@ -15,7 +15,7 @@
 | Concern         | Target                                                                   | How it is met                                                                                                                                    |
 | --------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Bundle size     | < 200 kB uncompressed for the pages that ship                            | No framework, no icon packs, one vendor chunk ([ADR-0003](adr/0003-icons-and-flags-out-of-core.md), [ADR-0005](adr/0005-single-vendor-chunk.md)) |
-| Security        | No `unsafe-eval`; no unescaped interpolation                             | Tagged-template escaping, `textContent` for translations ([ADR-0001](adr/0001-drop-handlebars-for-tagged-templates.md))                          |
+| Security        | No `unsafe-eval`; no unescaped interpolation                             | Tagged-template escaping, which covers translations too ([ADR-0001](adr/0001-drop-handlebars-for-tagged-templates.md))                           |
 | First paint     | Real text, not empty elements                                            | Fallback locale bundled ([ADR-0012](adr/0012-bundle-the-fallback-locale.md))                                                                     |
 | Reproducibility | A build never mutates its input                                          | Autofix lives in hooks ([ADR-0006](adr/0006-quality-gates.md))                                                                                   |
 | Accessibility   | Visible focus, honoured `prefers-reduced-motion`, focus survives updates | `src/styles/app.css`, `aria-current` on the switcher, `data-focus-key` ([ADR-0011](adr/0011-region-updates-not-a-renderer.md))                   |
@@ -42,7 +42,7 @@ graph TD
     Layout --> Parts["header · nav · home | about · footer"]
     Parts --> HtmlLib["lib/html.js<br/>escaping tagged template"]
     Boot --> Dom["lib/dom.js<br/>render + focus/caret/scroll"]
-    I18n -->|"fetch /locales/{lng}/common.json"| Locales[("public/locales")]
+    I18n -->|"import() on first use"| Locales[("src/locales<br/>locale-{lng}-{ns} chunks")]
     I18n -->|"languageChanged"| Boot
 ```
 
@@ -57,32 +57,32 @@ the root, so re-rendering never unbinds a handler.
 ```mermaid
 graph LR
     Src["src/**"] --> Vite["Vite 8 (rolldown + oxc)"]
-    Conf["conf/assetFileNamer.js · chunkSplitter.js<br/>basePath.js · htmlEntries.js"] --> Vite
+    Conf["conf/assetFileNamer.js · chunkSplitter.js · localeChunkNamer.js<br/>basePath.js · htmlEntries.js"] --> Vite
     Pkg[("package.json")] --> Meta["conf/appMetaPlugin.js"]
     Meta -->|"virtual:app-meta<br/>injected &lt;head&gt;"| Vite
     Pkg -->|"npm run sync:meta"| Static["LICENSE<br/>public/site.webmanifest"]
     TW["@tailwindcss/vite"] --> Vite
     Vite --> Pages["dist/index.html<br/>dist/about.html"]
-    Vite --> JS["dist/js/{index,about,bootstrap,vendor}-*.js"]
+    Vite --> JS["dist/js/{index,about,bootstrap,vendor,locale-*}-*.js"]
     Vite --> CSS["dist/styles/*.css"]
     Public["public/**"] -->|"copied verbatim"| Dist["dist/"]
 ```
 
 ## Failure modes
 
-| Failure                                      | Behaviour                                   | Mitigation                                                                                                                 |
-| -------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `#app` missing from an HTML entry            | The entry throws immediately                | Explicit `throw` naming the cause, instead of a silent `console.error`                                                     |
-| A locale file 404s                           | i18next falls back to the bundled `en`      | `fallbackLng`, `supportedLngs`, `load: 'languageOnly'`, and bundled fallback resources                                     |
-| A translation contains markup                | Rendered as literal text                    | Translations are written with `textContent`, never `innerHTML` (covered by a test)                                         |
-| A template interpolates user input           | Escaped                                     | `html` escapes by default; bypassing it requires an explicit `raw()`                                                       |
-| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedView` + `data-focus-key` (covered by tests)                                                                  |
-| A stale element reference is reused          | Silent no-op on the detached node           | Documented; the demo re-queries after every update                                                                         |
-| A dependency bloats the bundle               | Build warns above 500 kB per chunk          | `npm run analyze` produces a treemap at `dist/stats.html`                                                                  |
-| `LICENSE` or the manifest is edited by hand  | They drift from `package.json`              | `npm run sync:meta:check` fails the gate locally and in CI                                                                 |
-| `package.json` has no `repository`           | Footer link would be empty                  | `normalizeRepositoryUrl` returns `''` and the footer omits the link                                                        |
-| App served from a sub-path                   | Root-absolute asset URLs would 404          | `%APP_BASE%` in HTML, `import.meta.env.BASE_URL` in templates, self-relative manifest paths                                |
-| Link preview requested by a crawler          | Relative image URLs are ignored by crawlers | `%APP_URL%` resolves to an absolute URL when `SITE_URL` is set, which the Pages build of CI (Node 26 leg of `verify`) does |
+| Failure                                      | Behaviour                                   | Mitigation                                                                                                                                              |
+| -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#app` missing from an HTML entry            | The entry throws immediately                | Explicit `throw` naming the cause, instead of a silent `console.error`                                                                                  |
+| A locale chunk fails to load                 | i18next falls back to the bundled `en`      | One console error, no unhandled rejection; `fallbackLng`, `supportedLngs`, bundled fallback ([ADR-0016](adr/0016-locales-as-hashed-dynamic-imports.md)) |
+| A translation contains markup                | Rendered as literal text                    | The `html` tag escapes every interpolated value, translations included (covered by a test)                                                              |
+| A template interpolates user input           | Escaped                                     | `html` escapes by default; bypassing it requires an explicit `raw()`                                                                                    |
+| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedView` + `data-focus-key` (covered by tests)                                                                                               |
+| A stale element reference is reused          | Silent no-op on the detached node           | Documented; the demo re-queries after every update                                                                                                      |
+| A dependency bloats the bundle               | Build warns above 500 kB per chunk          | `npm run analyze` produces a treemap at `dist/stats.html`                                                                                               |
+| `LICENSE` or the manifest is edited by hand  | They drift from `package.json`              | `npm run sync:meta:check` fails the gate locally and in CI                                                                                              |
+| `package.json` has no `repository`           | Footer link would be empty                  | `normalizeRepositoryUrl` returns `''` and the footer omits the link                                                                                     |
+| App served from a sub-path                   | Root-absolute asset URLs would 404          | `%APP_BASE%` in HTML, `import.meta.env.BASE_URL` in templates, self-relative manifest paths                                                             |
+| Link preview requested by a crawler          | Relative image URLs are ignored by crawlers | `%APP_URL%` resolves to an absolute URL when `SITE_URL` is set, which the Pages build of CI (Node 26 leg of `verify`) does                              |
 
 ## Risks
 
