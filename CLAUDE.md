@@ -7,13 +7,14 @@ design.
 ## Project rules
 
 - Decisions are ADRs in `docs/adr`, not `docs/decisions.md`. A new ADR names what it amends; older
-  ADR files stay untouched.
+  ADR files stay untouched. "Older" means ADR-0001 to ADR-0014, and any ADR of the starter refresh
+  once the story that completes it is merged; ADR-0019 and ADR-0020 are completed across two
+  stories (section 2.3 of the specification).
 - Specifications and plans live in `docs/plans/`.
 - Tracker: GitHub Issues of this repository. Development branch: `main`.
 - Gate: `npm run check`.
-- Node: floor `>=24.15.0`, `.nvmrc` 24, CI on 24 and 26 (decision D5 of the starter refresh
-  specification). This is the target that story US1 introduces; until US1 is merged,
-  `package.json`, `.nvmrc` and `ci.yml` still say `>=22.12.0`, 22.12 and 22/24.
+- Node: floor `>=24.15.0`, `.nvmrc` 24, CI on 24 and 26 (ADR-0022); `.npmrc` makes `npm ci` stop on
+  an older Node.
 - A build never edits tracked files (ADR-0006).
 
 ## Where to look

@@ -4,7 +4,7 @@ A Vite starter for **static, content-first sites** — landing pages, documentat
 small multi-page sites — built without a framework: plain JavaScript templating, Tailwind CSS v4,
 i18next, and Vitest, wired together, type-checked, and nothing more.
 
-A production build of the two pages it ships with is **164 kB across 14 files** (22 kB of gzipped
+A production build of the two pages it ships with is **139 kB across 14 files** (25 kB of gzipped
 JavaScript, 3.9 kB of gzipped CSS).
 
 ### What it is not
@@ -24,7 +24,7 @@ interdependent stateful views, reach for a framework instead; this template will
 | Updates    | One `update()` per page; focus, caret and scroll are preserved                |
 | Styles     | Tailwind CSS v4 via `@tailwindcss/vite`, configured in CSS; plain CSS globals |
 | i18n       | i18next, fallback language bundled, the rest fetched on demand                |
-| Tests      | Vitest + jsdom, V8 coverage                                                   |
+| Tests      | Vitest 5 + jsdom 31, V8 coverage                                              |
 | Types      | JavaScript with JSDoc, checked by `tsc --noEmit`                              |
 | Quality    | ESLint 10 (flat config), Prettier, Husky + lint-staged, GitHub Actions        |
 
@@ -43,7 +43,7 @@ npm run dev
 The dev server listens on **http://localhost:9999** and is exposed on the local network
 (`vite --host`).
 
-Requires Node.js **22.12 or newer**. CI runs the full gate on Node 22 and 24.
+Requires Node.js **24.15 or newer**; `.npmrc` sets `engine-strict`, so `npm ci` stops on an older Node. CI runs the full gate on Node 24 and 26.
 
 ## Make it yours
 
@@ -96,7 +96,7 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 | `npm run format` / `format:fix`  | Prettier check / write                                                |
 | `npm run typecheck`              | `tsc --noEmit` over JSDoc-annotated sources                           |
 | `npm test`                       | Vitest, single run                                                    |
-| `npm run test:watch` / `test:ui` | Interactive Vitest                                                    |
+| `npm run test:watch` / `test:ui` | Interactive Vitest; `test:ui` prints a tokenised URL, open that one   |
 | `npm run test:coverage`          | Coverage report (text, HTML, lcov)                                    |
 | `npm run sync:meta`              | Propagate `package.json` identity into `LICENSE` and the web manifest |
 | `npm run sync:meta:check`        | Fail if those files drift from `package.json` (runs in CI)            |
@@ -106,9 +106,10 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 
 ```
 ├── .github/workflows/
-│   ├── ci.yml                 # lint, format, typecheck, coverage, build (Node 22 + 24)
+│   ├── ci.yml                 # lint, format, typecheck, coverage, build (Node 24 + 26)
 │   └── deploy.yml             # build with BASE_PATH and publish to GitHub Pages
 ├── .husky/                    # pre-commit (lint-staged), pre-push (typecheck + tests)
+├── .npmrc                     # engine-strict: npm refuses an unsupported Node (ADR-0022)
 ├── conf/                      # build helpers used by vite.config.js
 │   ├── appMeta.js             # project identity read from package.json
 │   ├── appMetaPlugin.js       # virtual:app-meta + the injected <head>
@@ -281,7 +282,7 @@ of bug that surfaces months later.
 **To remove one:** delete its folder and its entry in that same array. The template ships `en`, `uk`
 and `ru` as sample content, not as a recommendation.
 
-**To remove i18next entirely** (it is 44 kB of the 57 kB vendor chunk): delete `src/i18n.js`, drop
+**To remove i18next entirely** (it is most of the 64 kB vendor chunk): delete `src/i18n.js`, drop
 the three `i18next*` dependencies, replace the `t` in `src/bootstrap.js`'s page context with a
 function returning literal strings, and delete the language switcher from `src/templates/nav.js`.
 
@@ -332,7 +333,8 @@ import { describe, expect, it } from 'vitest';
 ```
 
 Specs live in `tests/` or beside a module as `*.test.js`. Coverage is collected with V8 and reported
-as text, HTML (`coverage/index.html`), and lcov.
+as text, HTML (`coverage/index.html`), and lcov; `coverage/` and `.vitest/` are git-ignored, and a
+coverage run leaves the working tree clean.
 
 ## Types
 

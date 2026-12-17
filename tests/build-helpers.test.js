@@ -24,6 +24,6 @@ describe('chunkSplitter', () => {
   });
 
   it('leaves application modules to the bundler', () => {
-    expect(chunkSplitter('/repo/src/app.js')).toBeUndefined();
+    expect(chunkSplitter('/repo/src/app.js')).toBeNull();
   });
 });

@@ -15,7 +15,7 @@
     "url": "https://github.com/eternalvision/vanilla-vite-template/issues"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.15.0"
   },
   "scripts": {
     "dev": "vite --host",
@@ -46,27 +46,27 @@
     ]
   },
   "dependencies": {
-    "i18next": "^26.4.0",
-    "i18next-browser-languagedetector": "^8.2.1",
-    "i18next-http-backend": "^4.0.1"
+    "i18next": "^27.2.11",
+    "i18next-browser-languagedetector": "^8.3.1",
+    "i18next-http-backend": "^4.1.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/node": "^26.4.0",
-    "@vitest/coverage-v8": "^4.1.11",
-    "@vitest/ui": "^4.1.11",
-    "eslint": "^10.9.1",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.11.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
-    "jsdom": "^30.0.1",
-    "lint-staged": "^17.4.1",
-    "prettier": "^3.9.6",
-    "rollup-plugin-visualizer": "^7.1.1",
-    "tailwindcss": "^4.3.3",
+    "jsdom": "^31.0.1",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
