@@ -22,6 +22,7 @@ import {
   findHtmlEntries,
   localeChunkNamer,
   normalizeBasePath,
+  notFoundPlugin,
 } from './conf/index.js';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
@@ -35,11 +36,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     base,
+    // 'mpa' keeps Vite from rewriting an unknown path to index.html; notFoundPlugin answers it
+    appType: 'mpa',
     publicDir: 'public',
     cacheDir: 'node_modules/.vite',
 
     plugins: [
       appMetaPlugin(),
+      notFoundPlugin(),
       tailwindcss(),
       isAnalyze &&
         visualizer({

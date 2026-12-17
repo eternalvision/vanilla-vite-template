@@ -45,6 +45,11 @@
     },
     "back": "Back to the home page"
   },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is no page at this address. It may have moved, or it may never have existed.",
+    "home": "Back to the home page"
+  },
   "footer": {
     "source": "Source on GitHub"
   }

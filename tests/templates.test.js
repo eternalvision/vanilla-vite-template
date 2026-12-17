@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { about, home, layout } from '@/templates';
+import { about, home, layout, notFound } from '@/templates';
 
 /** Stand-in for i18next: echoes the key, plus any interpolation values. */
 const t = /** @type {import('i18next').TFunction} */ (
@@ -70,5 +70,33 @@ describe('home', () => {
 
   it('shows a placeholder instead of an empty greeting', () => {
     expect(home({ t, state: { name: '', count: 0 } }).value).toContain('demo.greeting(…)');
+  });
+});
+
+describe('notFound', () => {
+  it('renders a heading, a body line and a link to the home page', () => {
+    const box = document.createElement('div');
+
+    box.innerHTML = notFound({ t }).value;
+
+    expect(box.querySelector('h1')?.textContent).toBe('notFound.title');
+    expect(box.querySelector('p')?.textContent).toBe('notFound.body');
+    expect(box.querySelector('a')?.textContent?.trim()).toBe('notFound.home');
+  });
+
+  it('builds the home link from the base path', () => {
+    const box = document.createElement('div');
+
+    box.innerHTML = notFound({ t }).value;
+
+    expect(box.querySelector('a')?.getAttribute('href')).toBe(import.meta.env.BASE_URL);
+  });
+
+  it('sits in the content region of the shell, like any page', () => {
+    const box = document.createElement('div');
+
+    box.innerHTML = layout({ ...SHELL, content: notFound({ t }) }).value;
+
+    expect(box.querySelector('[data-region="content"] h1')?.textContent).toBe('notFound.title');
   });
 });
