@@ -23,6 +23,101 @@ export const FALLBACK_LANGUAGE = 'en';
 
 export const DEFAULT_NAMESPACE = 'common';
 
+/** Matches `<lng>/<ns>.json` at the end of a loader key, whatever prefix the glob gives it. */
+const LOADER_KEY = /([^/]+)\/([^/]+)\.json$/;
+
+/**
+ * @typedef {Record<string, () => Promise<unknown>>} LocaleLoaders
+ * Dynamic imports keyed by file path, the shape `import.meta.glob` returns. Each key ends in
+ * `<language>/<namespace>.json` and each loader resolves to that file's content.
+ */
+
+/**
+ * Builds an i18next backend that reads translations through dynamic imports.
+ *
+ * `callbackApi: false` declares that `read` returns a promise, so i18next does not guess the
+ * calling convention from the parameter count. A failed load is logged once and handed to
+ * i18next as an error: the page keeps the fallback text.
+ *
+ * @param {LocaleLoaders} loaders
+ */
+const createLoaderBackend = (loaders) => {
+  const byLanguage = new Map(
+    Object.entries(loaders).flatMap(([key, load]) => {
+      const match = LOADER_KEY.exec(key);
+
+      return match ? [[`${match[1]}/${match[2]}`, load]] : [];
+    }),
+  );
+
+  return {
+    type: /** @type {const} */ ('backend'),
+    callbackApi: false,
+    init: () => {},
+    /**
+     * @param {string} language
+     * @param {string} namespace
+     */
+    read: async (language, namespace) => {
+      try {
+        const load = byLanguage.get(`${language}/${namespace}`);
+
+        if (!load) {
+          throw new Error('no loader for this language and namespace');
+        }
+
+        return await load();
+      } catch (error) {
+        console.error(`i18n: loading "${namespace}" for "${language}" failed`, error);
+        throw error;
+      }
+    },
+  };
+};
+
+/**
+ * Creates and initialises an i18next instance whose non-fallback languages come from `loaders`.
+ *
+ * The fallback language is bundled by the caller's build, never loaded through `loaders`, so
+ * initialisation completes synchronously when the detected language is the fallback.
+ *
+ * @param {{ loaders: LocaleLoaders }} options
+ * @returns {import('i18next').i18n}
+ */
+export const createI18n = ({ loaders }) => {
+  const instance = i18next.createInstance();
+
+  instance
+    .use(createLoaderBackend(loaders))
+    .use(LanguageDetector)
+    .init({
+      fallbackLng: FALLBACK_LANGUAGE,
+      supportedLngs: [...SUPPORTED_LANGUAGES],
+      // strips region subtags, so `en-US` resolves to `en`
+      load: 'languageOnly',
+      ns: [DEFAULT_NAMESPACE],
+      defaultNS: DEFAULT_NAMESPACE,
+      // noisy in dev, silent in tests
+      debug: import.meta.env.DEV && import.meta.env.MODE !== 'test',
+      resources: {
+        [FALLBACK_LANGUAGE]: { [DEFAULT_NAMESPACE]: fallbackCommon },
+      },
+      // bundled resources cover the fallback only; the loaders supply the rest
+      partialBundledLanguages: true,
+      interpolation: {
+        // the DOM is written through textContent, so i18next escaping is redundant
+        escapeValue: false,
+      },
+      detection: {
+        order: ['querystring', 'localStorage', 'cookie', 'navigator'],
+        lookupQuerystring: 'lng',
+        caches: ['localStorage', 'cookie'],
+      },
+    });
+
+  return instance;
+};
+
 /** @type {Promise<import('i18next').TFunction>} */
 export const i18nReady = i18next
   .use(HttpBackend)
