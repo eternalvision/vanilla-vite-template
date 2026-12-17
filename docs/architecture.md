@@ -69,19 +69,19 @@ graph LR
 
 ## Failure modes
 
-| Failure                                      | Behaviour                                   | Mitigation                                                                                     |
-| -------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `#app` missing from an HTML entry            | The entry throws immediately                | Explicit `throw` naming the cause, instead of a silent `console.error`                         |
-| A locale file 404s                           | i18next falls back to the bundled `en`      | `fallbackLng`, `supportedLngs`, `load: 'languageOnly'`, and bundled fallback resources         |
-| A translation contains markup                | Rendered as literal text                    | Translations are written with `textContent`, never `innerHTML` (covered by a test)             |
-| A template interpolates user input           | Escaped                                     | `html` escapes by default; bypassing it requires an explicit `raw()`                           |
-| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedFocus` + `data-focus-key` (covered by tests)                                     |
-| A stale element reference is reused          | Silent no-op on the detached node           | Documented; the demo re-queries after every update                                             |
-| A dependency bloats the bundle               | Build warns above 500 kB per chunk          | `npm run analyze` produces a treemap at `dist/stats.html`                                      |
-| `LICENSE` or the manifest is edited by hand  | They drift from `package.json`              | `npm run sync:meta:check` fails the gate locally and in CI                                     |
-| `package.json` has no `repository`           | Footer link would be empty                  | `normalizeRepositoryUrl` returns `''` and the footer omits the link                            |
-| App served from a sub-path                   | Root-absolute asset URLs would 404          | `%APP_BASE%` in HTML, `import.meta.env.BASE_URL` in templates, self-relative manifest paths    |
-| Link preview requested by a crawler          | Relative image URLs are ignored by crawlers | `%APP_URL%` resolves to an absolute URL when `SITE_URL` is set, which the deploy workflow does |
+| Failure                                      | Behaviour                                   | Mitigation                                                                                                                 |
+| -------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `#app` missing from an HTML entry            | The entry throws immediately                | Explicit `throw` naming the cause, instead of a silent `console.error`                                                     |
+| A locale file 404s                           | i18next falls back to the bundled `en`      | `fallbackLng`, `supportedLngs`, `load: 'languageOnly'`, and bundled fallback resources                                     |
+| A translation contains markup                | Rendered as literal text                    | Translations are written with `textContent`, never `innerHTML` (covered by a test)                                         |
+| A template interpolates user input           | Escaped                                     | `html` escapes by default; bypassing it requires an explicit `raw()`                                                       |
+| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedFocus` + `data-focus-key` (covered by tests)                                                                 |
+| A stale element reference is reused          | Silent no-op on the detached node           | Documented; the demo re-queries after every update                                                                         |
+| A dependency bloats the bundle               | Build warns above 500 kB per chunk          | `npm run analyze` produces a treemap at `dist/stats.html`                                                                  |
+| `LICENSE` or the manifest is edited by hand  | They drift from `package.json`              | `npm run sync:meta:check` fails the gate locally and in CI                                                                 |
+| `package.json` has no `repository`           | Footer link would be empty                  | `normalizeRepositoryUrl` returns `''` and the footer omits the link                                                        |
+| App served from a sub-path                   | Root-absolute asset URLs would 404          | `%APP_BASE%` in HTML, `import.meta.env.BASE_URL` in templates, self-relative manifest paths                                |
+| Link preview requested by a crawler          | Relative image URLs are ignored by crawlers | `%APP_URL%` resolves to an absolute URL when `SITE_URL` is set, which the Pages build of CI (Node 26 leg of `verify`) does |
 
 ## Risks
 

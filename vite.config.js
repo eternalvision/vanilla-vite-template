@@ -26,7 +26,7 @@ import {
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = fileURLToPath(new URL('./src', import.meta.url));
 
-// GitHub project pages are served from /<repo>/, so the deploy workflow sets BASE_PATH
+// GitHub project pages are served from /<repo>/, so the CI build for Pages sets BASE_PATH
 const base = normalizeBasePath(process.env.BASE_PATH);
 
 export default defineConfig(({ mode }) => {
