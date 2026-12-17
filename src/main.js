@@ -1,8 +1,9 @@
 /**
  * Home page entry point.
  *
- * State is a plain object. After changing it, call `update()` — the page is
- * re-rendered with focus, caret and scroll position preserved.
+ * State is a plain object. After changing it, call `update()` — only the content
+ * region is re-rendered (the header and the footer are left alone), with focus,
+ * caret and scroll position preserved.
  */
 
 import { startApp } from '@/bootstrap.js';

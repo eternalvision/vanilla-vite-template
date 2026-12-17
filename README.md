@@ -21,7 +21,7 @@ interdependent stateful views, reach for a framework instead; this template will
 | ---------- | ----------------------------------------------------------------------------- |
 | Build      | Vite 8 (rolldown bundler, oxc minifier, Lightning CSS), multi-page            |
 | Templating | Tagged template literals with automatic escaping (`src/lib/html.js`)          |
-| Updates    | One `update()` per page; focus, caret and scroll are preserved                |
+| Updates    | One `update()` per page; only the content region is replaced                  |
 | Styles     | Tailwind CSS v4 via `@tailwindcss/vite`, configured in CSS; plain CSS globals |
 | i18n       | i18next, fallback language bundled, the rest fetched on demand                |
 | Tests      | Vitest 5 + jsdom 31, V8 coverage                                              |
@@ -213,8 +213,10 @@ switcher — and Vite code-splits it into a chunk every page reuses. Link betwee
 
 ## State and updates
 
-State is a plain object. Change it, call `update()`, and the page re-renders with focus, caret and
-scroll position preserved:
+State is a plain object. Change it, call `update()`, and the page's content region
+(`[data-region="content"]`, between the header and the footer) re-renders with focus, caret and
+scroll position preserved. The header and the footer are the same DOM nodes before and after; they
+render on start and when the language changes ([ADR-0015](docs/adr/0015-shell-and-content-region.md)):
 
 ```js
 const state = { name: '', count: 0 };
@@ -233,8 +235,10 @@ Listeners live on `app.root` and use delegation, so re-rendering never unbinds a
 opts into focus restoration with `data-focus-key`; text fields also keep their caret position. The
 home page does exactly this and is covered by tests.
 
-Two consequences: node identity is not stable across an update, so re-query elements rather than
-holding references; and anything without `data-focus-key` loses focus when the page re-renders.
+Two consequences: node identity inside the content region is not stable across an update, so
+re-query elements rather than holding references; and anything in the region without
+`data-focus-key` loses focus when it re-renders. The language buttons carry a `data-focus-key`, so a
+language change keeps keyboard focus on the button of the new language.
 
 For a page too large to re-render wholesale, `renderInto(region, markup)` from `src/lib/dom.js`
 replaces one region instead. **When even that is not enough** — many stateful regions, list

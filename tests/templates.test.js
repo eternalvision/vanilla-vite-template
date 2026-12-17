@@ -22,6 +22,28 @@ describe('layout', () => {
     expect(markup).not.toContain('hero.title');
   });
 
+  it('puts the content in exactly one region between the header and the footer', () => {
+    const markup = layout({ ...SHELL, content: about({ t }) }).value;
+    const box = document.createElement('div');
+
+    box.innerHTML = markup;
+    const regions = box.querySelectorAll('[data-region="content"]');
+
+    expect(regions).toHaveLength(1);
+    expect(regions[0].textContent).toContain('about.title');
+    expect(regions[0].querySelector('header, footer')).toBeNull();
+    expect(box.querySelector('header')?.closest('[data-region="content"]')).toBeNull();
+    expect(box.querySelector('footer')?.closest('[data-region="content"]')).toBeNull();
+
+    const region = markup.indexOf('data-region="content"');
+
+    expect(markup.match(/data-region="content"/g)).toHaveLength(1);
+    expect(region).toBeGreaterThan(markup.indexOf('<header'));
+    expect(region).toBeLessThan(markup.indexOf('<footer'));
+    expect(markup.indexOf('about.title')).toBeGreaterThan(region);
+    expect(markup.indexOf('about.title')).toBeLessThan(markup.indexOf('<footer'));
+  });
+
   it('marks the active language and only that one', () => {
     const markup = layout({ ...SHELL, language: 'uk', content: about({ t }) }).value;
 
