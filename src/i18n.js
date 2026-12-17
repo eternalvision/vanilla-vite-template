@@ -1,22 +1,18 @@
 /**
  * i18next setup for the browser.
  *
- * The fallback language is bundled, so the first paint has real text instead of
- * empty elements waiting on a network round trip. Every other language is
- * fetched from `/locales/{{lng}}/{{ns}}.json` on demand.
- *
- * The bundled copy is imported from `public/` on purpose: the same file is both
- * served statically (for the HTTP backend) and inlined (for the first paint).
- * It costs about 0.4 kB gzipped and removes a render-blocking request.
+ * The fallback language is a static import: it lands in the bundle, so the first paint has real
+ * text instead of empty elements waiting on a network round trip. Every other language is a
+ * dynamic import of `src/locales/<lng>/<ns>.json`, which the build emits as a hashed chunk named
+ * `locale-<lng>-<ns>` and the browser fetches when that language is first used.
  */
 
 import i18next from 'i18next';
-import HttpBackend from 'i18next-http-backend';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
-import fallbackCommon from '../public/locales/en/common.json';
+import fallbackCommon from './locales/en/common.json';
 
-/** Languages shipped with the template. Add a folder under `public/locales` to extend. */
+/** Languages shipped with the template. Add a folder under `src/locales` to extend. */
 export const SUPPORTED_LANGUAGES = /** @type {const} */ (['en', 'uk', 'ru']);
 
 export const FALLBACK_LANGUAGE = 'en';
@@ -105,7 +101,8 @@ export const createI18n = ({ loaders }) => {
       // bundled resources cover the fallback only; the loaders supply the rest
       partialBundledLanguages: true,
       interpolation: {
-        // the DOM is written through textContent, so i18next escaping is redundant
+        // markup is assigned through innerHTML, and the `html` tag in src/lib/html.js escapes every
+        // interpolated value, translations included; i18next escaping would escape twice
         escapeValue: false,
       },
       detection: {
@@ -118,36 +115,21 @@ export const createI18n = ({ loaders }) => {
   return instance;
 };
 
-/** @type {Promise<import('i18next').TFunction>} */
-export const i18nReady = i18next
-  .use(HttpBackend)
-  .use(LanguageDetector)
-  .init({
-    fallbackLng: FALLBACK_LANGUAGE,
-    supportedLngs: [...SUPPORTED_LANGUAGES],
-    // strips region subtags, so `en-US` resolves to `en`
-    load: 'languageOnly',
-    ns: [DEFAULT_NAMESPACE],
-    defaultNS: DEFAULT_NAMESPACE,
-    // noisy in dev, silent in tests
-    debug: import.meta.env.DEV && import.meta.env.MODE !== 'test',
-    resources: {
-      [FALLBACK_LANGUAGE]: { [DEFAULT_NAMESPACE]: fallbackCommon },
-    },
-    // bundled resources cover the fallback only; the backend still fetches the rest
-    partialBundledLanguages: true,
-    interpolation: {
-      // the DOM is written through textContent, so i18next escaping is redundant
-      escapeValue: false,
-    },
-    backend: {
-      loadPath: `${import.meta.env.BASE_URL}locales/{{lng}}/{{ns}}.json`,
-    },
-    detection: {
-      order: ['querystring', 'localStorage', 'cookie', 'navigator'],
-      lookupQuerystring: 'lng',
-      caches: ['localStorage', 'cookie'],
-    },
-  });
+/**
+ * Every language except the fallback, as lazy dynamic imports. The pattern is a literal because
+ * `import.meta.glob` is resolved at build time; the second pattern leaves the fallback out, so it
+ * stays in the bundle and gets no chunk of its own. Renaming the fallback means editing this glob, the static import above,
+ * `FALLBACK_LANGUAGE` and `BUNDLED_LANGUAGE` in `conf/localeChunkNamer.js`.
+ */
+const loaders = import.meta.glob(['./locales/*/*.json', '!./locales/en/**'], { import: 'default' });
 
-export default i18next;
+const i18n = createI18n({ loaders });
+
+/** Settles once the language the detector picked has loaded (at once for the fallback). */
+export const i18nReady = /** @type {Promise<import('i18next').TFunction>} */ (
+  i18n.isInitialized
+    ? Promise.resolve(i18n.t)
+    : new Promise((resolve) => i18n.on('initialized', () => resolve(i18n.t)))
+);
+
+export default i18n;

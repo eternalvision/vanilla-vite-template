@@ -1,5 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { html } from '@/lib/html.js';
+import { renderInto } from '@/lib/dom.js';
 import i18next, { createI18n, FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES } from '@/i18n.js';
 
 /** @param {import('i18next').i18n} instance */
@@ -154,5 +159,42 @@ describe('createI18n', () => {
 
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.filter((line) => /deprecat/i.test(line))).toEqual([]);
+  });
+});
+
+describe('the module instance', () => {
+  afterEach(async () => {
+    await i18next.changeLanguage(FALLBACK_LANGUAGE);
+  });
+
+  it('loads a language from src/locales and translates with its values', async () => {
+    // jsdom rewrites import.meta.url to an http URL, so resolve from the project root
+    const file = join(process.cwd(), 'src', 'locales', 'uk', 'common.json');
+    const uk = JSON.parse(readFileSync(file, 'utf8'));
+    const en = JSON.parse(readFileSync(file.replace('/uk/', '/en/'), 'utf8'));
+
+    await i18next.changeLanguage('uk');
+
+    expect(i18next.resolvedLanguage).toBe('uk');
+    expect(i18next.t('hero.title')).toBe(uk.hero.title);
+    expect(uk.hero.title).not.toBe(en.hero.title);
+  });
+
+  it('puts a translation that contains markup into the DOM as text', () => {
+    const payload = '<img src=x onerror="window.pwned = true">';
+
+    i18next.addResource(FALLBACK_LANGUAGE, 'common', 'test.markup', payload);
+    i18next.addResource(FALLBACK_LANGUAGE, 'common', 'test.greeting', 'Hi {{name}}');
+    const target = document.createElement('div');
+
+    renderInto(
+      target,
+      html`<p>${i18next.t('test.markup')}</p>
+        <p>${i18next.t('test.greeting', { name: payload })}</p>`,
+    );
+
+    expect(target.querySelector('img')).toBeNull();
+    expect(target.querySelectorAll('p')[0].textContent).toBe(payload);
+    expect(target.querySelectorAll('p')[1].textContent).toBe(`Hi ${payload}`);
   });
 });

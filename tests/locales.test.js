@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES } from '@/i18n.js';
 
 // jsdom rewrites import.meta.url to an http URL, so resolve from the project root
-const localesDir = join(process.cwd(), 'public', 'locales');
+const localesDir = join(process.cwd(), 'src', 'locales');
 
 /** i18next appends these to a key to select a plural form; they differ per language. */
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
