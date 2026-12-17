@@ -116,6 +116,8 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 │   ├── basePath.js            # BASE_PATH normalization
 │   ├── chunkSplitter.js       # single vendor chunk
 │   ├── localeChunkNamer.js    # locale-<lng>-<ns> chunk names
+│   ├── notFound.js            # is this request an unknown path (pure function)
+│   ├── notFoundPlugin.js      # dev and preview answer unknown paths with the 404 page
 │   └── htmlEntries.js         # every *.html in the root becomes a page
 ├── docs/
 │   ├── architecture.md        # requirements, diagrams, failure modes, risks
@@ -131,18 +133,20 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 │   ├── lib/
 │   │   ├── html.js            # escaping tagged template literal
 │   │   └── dom.js             # rendering + focus, caret and scroll preservation
-│   ├── templates/             # header, nav, home, about, footer, layout
+│   ├── templates/             # header, nav, home, about, notFound, footer, layout
 │   ├── styles/app.css         # global rules Tailwind's preflight does not cover
 │   ├── tailwind.css           # Tailwind entry, @theme tokens
 │   ├── i18n.js                # i18next setup, fallback locale bundled
 │   ├── locales/{en,uk,ru}/    # translation namespaces, one JSON file each
 │   ├── bootstrap.js           # startApp: shell, translations, update()
 │   ├── main.js                # home page entry
-│   └── about.js               # about page entry
+│   ├── about.js               # about page entry
+│   └── notFound.js            # 404 page entry
 ├── tests/                     # Vitest specs
 ├── types/                     # ambient declarations (virtual:app-meta)
 ├── index.html                 # 9 lines; the head is injected
 ├── about.html
+├── 404.html                   # served by the host for an unknown path
 ├── jsconfig.json              # aliases + checkJs
 ├── vite.config.js
 └── vitest.config.js
@@ -211,6 +215,19 @@ A page that wants its own static `<title>` can just write one; the injected defa
 `src/bootstrap.js` holds everything pages share — styles, the header/footer shell, the language
 switcher — and Vite code-splits it into a chunk every page reuses. Link between pages with the
 `.html` extension so the URLs resolve on every static host.
+
+### The 404 page
+
+`404.html` is a page like the others: `conf/htmlEntries.js` finds it, it uses the shell, and its
+copy is the `notFound` keys of the three locales. It carries `<meta name="robots" content="noindex">`
+and links home from the base path, because a static host serves it for a missing path at any depth
+([ADR-0020](docs/adr/0020-404-page-sitemap-robots.md)).
+
+Locally, `appType: 'mpa'` in `vite.config.js` stops Vite from answering an unknown path with the home
+page. `conf/notFoundPlugin.js` makes `npm run dev` and `npm run preview` answer it the way the host
+does: the 404 page with status 404. The plugin acts only on document requests (`Accept: text/html`)
+that no page matches, so a missing script or image stays a plain 404 and `/about` still finds
+`about.html`. Delete `404.html` and the plugin does nothing.
 
 ## State and updates
 

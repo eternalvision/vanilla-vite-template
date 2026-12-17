@@ -57,32 +57,34 @@ the root, so re-rendering never unbinds a handler.
 ```mermaid
 graph LR
     Src["src/**"] --> Vite["Vite 8 (rolldown + oxc)"]
-    Conf["conf/assetFileNamer.js · chunkSplitter.js · localeChunkNamer.js<br/>basePath.js · htmlEntries.js"] --> Vite
+    Conf["conf/assetFileNamer.js · chunkSplitter.js · localeChunkNamer.js<br/>basePath.js · htmlEntries.js · notFound.js"] --> Vite
     Pkg[("package.json")] --> Meta["conf/appMetaPlugin.js"]
     Meta -->|"virtual:app-meta<br/>injected &lt;head&gt;"| Vite
     Pkg -->|"npm run sync:meta"| Static["LICENSE<br/>public/site.webmanifest"]
     TW["@tailwindcss/vite"] --> Vite
-    Vite --> Pages["dist/index.html<br/>dist/about.html"]
-    Vite --> JS["dist/js/{index,about,bootstrap,vendor,locale-*}-*.js"]
+    NF["conf/notFoundPlugin.js"] -->|"unknown path: 404 page, status 404<br/>(dev and preview)"| Vite
+    Vite --> Pages["dist/index.html<br/>dist/about.html<br/>dist/404.html"]
+    Vite --> JS["dist/js/{index,about,404,bootstrap,vendor,locale-*}-*.js"]
     Vite --> CSS["dist/styles/*.css"]
     Public["public/**"] -->|"copied verbatim"| Dist["dist/"]
 ```
 
 ## Failure modes
 
-| Failure                                      | Behaviour                                   | Mitigation                                                                                                                                              |
-| -------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `#app` missing from an HTML entry            | The entry throws immediately                | Explicit `throw` naming the cause, instead of a silent `console.error`                                                                                  |
-| A locale chunk fails to load                 | i18next falls back to the bundled `en`      | One console error, no unhandled rejection; `fallbackLng`, `supportedLngs`, bundled fallback ([ADR-0016](adr/0016-locales-as-hashed-dynamic-imports.md)) |
-| A translation contains markup                | Rendered as literal text                    | The `html` tag escapes every interpolated value, translations included (covered by a test)                                                              |
-| A template interpolates user input           | Escaped                                     | `html` escapes by default; bypassing it requires an explicit `raw()`                                                                                    |
-| A region re-renders while a field is focused | Focus and caret are restored                | `withPreservedView` + `data-focus-key` (covered by tests)                                                                                               |
-| A stale element reference is reused          | Silent no-op on the detached node           | Documented; the demo re-queries after every update                                                                                                      |
-| A dependency bloats the bundle               | Build warns above 500 kB per chunk          | `npm run analyze` produces a treemap at `dist/stats.html`                                                                                               |
-| `LICENSE` or the manifest is edited by hand  | They drift from `package.json`              | `npm run sync:meta:check` fails the gate locally and in CI                                                                                              |
-| `package.json` has no `repository`           | Footer link would be empty                  | `normalizeRepositoryUrl` returns `''` and the footer omits the link                                                                                     |
-| App served from a sub-path                   | Root-absolute asset URLs would 404          | `%APP_BASE%` in HTML, `import.meta.env.BASE_URL` in templates, self-relative manifest paths                                                             |
-| Link preview requested by a crawler          | Relative image URLs are ignored by crawlers | `%APP_URL%` resolves to an absolute URL when `SITE_URL` is set, which the Pages build of CI (Node 26 leg of `verify`) does                              |
+| Failure                                      | Behaviour                                                           | Mitigation                                                                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#app` missing from an HTML entry            | The entry throws immediately                                        | Explicit `throw` naming the cause, instead of a silent `console.error`                                                                                               |
+| A locale chunk fails to load                 | i18next falls back to the bundled `en`                              | One console error, no unhandled rejection; `fallbackLng`, `supportedLngs`, bundled fallback ([ADR-0016](adr/0016-locales-as-hashed-dynamic-imports.md))              |
+| A translation contains markup                | Rendered as literal text                                            | The `html` tag escapes every interpolated value, translations included (covered by a test)                                                                           |
+| A template interpolates user input           | Escaped                                                             | `html` escapes by default; bypassing it requires an explicit `raw()`                                                                                                 |
+| A region re-renders while a field is focused | Focus and caret are restored                                        | `withPreservedView` + `data-focus-key` (covered by tests)                                                                                                            |
+| A stale element reference is reused          | Silent no-op on the detached node                                   | Documented; the demo re-queries after every update                                                                                                                   |
+| A dependency bloats the bundle               | Build warns above 500 kB per chunk                                  | `npm run analyze` produces a treemap at `dist/stats.html`                                                                                                            |
+| `LICENSE` or the manifest is edited by hand  | They drift from `package.json`                                      | `npm run sync:meta:check` fails the gate locally and in CI                                                                                                           |
+| `package.json` has no `repository`           | Footer link would be empty                                          | `normalizeRepositoryUrl` returns `''` and the footer omits the link                                                                                                  |
+| App served from a sub-path                   | Root-absolute asset URLs would 404                                  | `%APP_BASE%` in HTML, `import.meta.env.BASE_URL` in templates, self-relative manifest paths                                                                          |
+| An address no page answers                   | Host serves `404.html` with status 404; dev and preview do the same | `404.html`, `appType: 'mpa'` and `conf/notFoundPlugin.js`; only document requests, never a missing script or image ([ADR-0020](adr/0020-404-page-sitemap-robots.md)) |
+| Link preview requested by a crawler          | Relative image URLs are ignored by crawlers                         | `%APP_URL%` resolves to an absolute URL when `SITE_URL` is set, which the Pages build of CI (Node 26 leg of `verify`) does                                           |
 
 ## Risks
 
