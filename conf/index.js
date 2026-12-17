@@ -14,3 +14,4 @@ export {
 } from './appMeta.js';
 export { isUnknownPath, NOT_FOUND_PAGE } from './notFound.js';
 export { createNotFoundMiddleware, notFoundPlugin } from './notFoundPlugin.js';
+export { addSitemapLine, buildSitemap, entryNames, parseSiteUrl, sitemapUrl } from './sitemap.js';

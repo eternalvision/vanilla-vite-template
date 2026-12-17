@@ -118,6 +118,7 @@ console.log(APP_META.name, APP_META.repositoryUrl);
 │   ├── localeChunkNamer.js    # locale-<lng>-<ns> chunk names
 │   ├── notFound.js            # is this request an unknown path (pure function)
 │   ├── notFoundPlugin.js      # dev and preview answer unknown paths with the 404 page
+│   ├── sitemap.js             # SITE_URL check, sitemap and the Sitemap line (pure functions)
 │   └── htmlEntries.js         # every *.html in the root becomes a page
 ├── docs/
 │   ├── architecture.md        # requirements, diagrams, failure modes, risks
@@ -391,7 +392,8 @@ Read it as `import.meta.env.VITE_API_URL`. Variables without the prefix stay ser
 never inlined into the bundle.
 
 Two build-time variables are read by the Vite config itself, not by client code: `BASE_PATH` (see
-below) and `SITE_URL`, which turns Open Graph image paths into the absolute URLs crawlers require.
+below) and `SITE_URL`, which turns Open Graph image paths into the absolute URLs crawlers require and
+switches on the sitemap (see [Sitemap and robots.txt](#sitemap-and-robotstxt)).
 
 ## Build output
 
@@ -427,6 +429,30 @@ html`<img src="${import.meta.env.BASE_URL}logo.svg" alt="" />`;
 In the HTML entry points, use `%APP_BASE%` for the same reason, and `%APP_URL%` where an absolute
 URL is required. The web manifest uses paths relative to itself, so it needs no substitution.
 
+### Sitemap and robots.txt
+
+Set `SITE_URL` to the origin of the deployed site and the build writes `dist/sitemap.xml` and ends
+`dist/robots.txt` with a `Sitemap:` line ([ADR-0020](docs/adr/0020-404-page-sitemap-robots.md)):
+
+```bash
+SITE_URL=https://example.com BASE_PATH=my-repo npm run build
+```
+
+- The sitemap lists every discovered page: the home page as the directory URL, the others with
+  `.html`. A new `blog.html` appears with nothing to edit; `404.html` never does. There is no
+  `<lastmod>`, so one commit always builds the same file.
+- `robots.txt` keeps the rules of `public/robots.txt` and gets `Sitemap: <SITE_URL><base>sitemap.xml`
+  at the end. The file in `public/` is never edited.
+- `SITE_URL` must be an origin: `http` or `https`, no path, query or fragment. Trailing slashes are
+  ignored. Anything else fails the build with a message that names the variable; `npm test` and
+  `npm run dev` do not fail on a malformed value; it is checked only in a build.
+- Unset or empty, the build emits no sitemap and adds no `Sitemap:` line.
+
+A crawler reads `robots.txt` only at the root of a host. A project site (`https://owner.github.io/my-repo/`)
+has no root of its own, so the `Sitemap:` line is not found there: submit
+`https://owner.github.io/my-repo/sitemap.xml` yourself in the search engine's webmaster tools. On a
+domain root, or a custom domain, the line is enough.
+
 ### GitHub Pages
 
 The deploy is a job of `.github/workflows/ci.yml`, not a workflow of its own. The Node 26 leg of
@@ -443,7 +469,7 @@ unbuilt HTML — placeholders in the title and a 404 for `/src/main.js`.
 
 **A repository without GitHub Pages.** Reading the Pages origin fails the Node 26 leg, and with it
 `gate`, on `main` and on manual runs, on purpose: a quiet failure would publish a build with
-relative Open Graph URLs and, where the template builds one, no sitemap. There are two exits:
+relative Open Graph URLs and no sitemap. There are two exits:
 
 1. Enable Pages (the one-time setup above).
 2. Delete the `deploy` job and the "Read the Pages origin" step of `ci.yml`.

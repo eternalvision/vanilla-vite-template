@@ -1,36 +1,35 @@
 # Handoff: starter refresh (2026-12-17)
 
-State: F4, US4 (#14) done on `feature/14-404-page`, 4 local commits, reviewed by `sdd-reviewer`
-(4 findings, all fixed), not pushed. F1 spec v1.1 and F2 plan v0.3 approved 2026-12-07. US0 (#6),
-US1 (#10), US6 (#11), US2 (#12) and US3 (#13, PR #25) are in `main`.
+State: F4, US5 (#15) done on `feature/15-sitemap-robots`, 4 local commits, not
+pushed, `sdd-reviewer` not yet run. F1 spec v1.1 and F2 plan v0.3 approved 2026-12-07. US0, US1,
+US6, US2, US3 and US4 (#14, PR #26) are in `main`.
 
-Done: US4, tasks T4.1-T4.5. `404.html` with `src/notFound.js` and the `notFound` template and keys
-(en, uk, ru), `noindex` on that page only; `appType: 'mpa'`; `conf/notFound.js` (pure
-`isUnknownPath`, decodes the path) and `conf/notFoundPlugin.js` (answers itself, status 404, dev
-and preview); ADR-0020 (404 part), README and `docs/architecture.md`. 133 tests. Checked on Vite
-8.4.2 with curl on spare ports: root and `my-repo` base, dev and preview, no `404.html`.
-US3 on the deployed site: `js/locale-uk-common-BRg9Vwiz.js` and `js/locale-ru-common--BZpCoMx.js`
-answer 200 with the translations; `/locales/uk/common.json` answers 404.
+Done: US5, tasks T5.1-T5.3. `conf/sitemap.js` (pure: `parseSiteUrl`, `buildSitemap`,
+`addSitemapLine`, `sitemapUrl`, `entryNames`); `appMetaPlugin` validates `SITE_URL` only when the
+command is `build`, and with it set emits `sitemap.xml` and a `robots.txt` (rules of
+`public/robots.txt` plus the `Sitemap:` line; the emitted file replaces the copy, measured on
+Vite 8.4.2). Empty or unset `SITE_URL` emits nothing. 175 tests. README, `docs/architecture.md`,
+ADR-0020 (sitemap part, closes it).
+US4 AC-06 (M3) on the deployed site: `/deep/er/nope.html` and `/nope` answer 404 with our 404
+page (`noindex`); `/404.html` and `/` answer 200. The Pages API still says `custom_404=false`
+(the plan expected true): not verified why, behaviour is correct.
 
-Next: the owner's "push" for US4 and the PR (title only). Then US5 (sitemap, robots.txt) whose
-first step is AC-06 of US4 (manual step M3): a nested missing path under the Pages URL answers
-404 with the 404 page; Pages API `custom_404` is `true`. Pending: US6 AC-03 (first red run on
-`main`); the sitemap half of US6 AC-05 waits for US5. ADR-0020 is completed by US5.
+Next: the owner's "push" for US5 and the PR (title only). Then US7 (browser tests); its first step
+is to check the published `sitemap.xml` (URLs start with the Pages URL) and that `robots.txt` ends
+with the `Sitemap:` line: that is the sitemap half of US6 AC-05. Pending: US6 AC-03 (first red run
+on `main`).
 
 Open questions: none.
 
 Found, outside the task: issue #24 (throwing `renderContent` on a language switch), waits until
 after the refresh.
 
-Risks: a tab open across a deploy asks for a vanished locale chunk (ADR-0016); in dev an HTML file
-in a subfolder is an unknown path, as on the host; `main` rules (D11) bind the owner too; a fork
-without Pages gets a red `main` by design (D13). Full lists: spec section 8, plan section 11.
+Risks: a project site is not a host root, so crawlers miss its `Sitemap:` line (README: submit the URL); a tab open across a deploy asks for a vanished locale chunk (ADR-0016); `main` rules (D11)
+bind the owner too; a fork without Pages gets a red `main` by design (D13). Full lists: spec
+section 8, plan section 11.
 
-Decisions (do not reopen; spec 2.1, plan 3): D1 shell and content region; D2 hashed locale chunks;
-D3 deploy is a gated job of `ci.yml`; D4 Renovate, grouped; D5 Node floor 24.15.0; D6 Playwright in
-three engines; D7 local 404 like production; D8 rule file first; D9 coverage gaps then floors; D10
-Renovate weekly, 3 days; D11 `gate` required on `main`; D12 README "Make it yours"; D13 strict
-Pages lookup; D14 Renovate commits one line.
+Decisions (do not reopen; spec 2.1, plan 3): D1-D14 as in the plan; `SITE_URL` with a path, query
+or fragment fails a build, empty counts as unset (plan 3.2).
 
 Owner manual steps: `npx playwright install chromium firefox webkit` once (US7); Renovate app
 (US9); after US7 the ruleset on `main` and auto-merge. Full list: plan section 7.

@@ -10,9 +10,19 @@
  * `%APP_BASE%` is the resolved `base`, so references survive being served from
  * a sub-path. `%APP_URL%` prefixes it with `SITE_URL` when that is set, which
  * social-media crawlers need — they do not resolve relative image URLs.
+ *
+ * It is also the only reader of `SITE_URL`. In a build the value is validated
+ * (a malformed one fails the build), and a valid one makes the build emit
+ * `sitemap.xml` and a `robots.txt` that ends with the `Sitemap:` line
+ * (ADR-0020). Outside a build the value only loses its trailing slashes, because the test
+ * runner and the dev server load this plugin too.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { readAppMeta } from './appMeta.js';
+import { addSitemapLine, buildSitemap, entryNames, parseSiteUrl, sitemapUrl } from './sitemap.js';
 
 const VIRTUAL_ID = 'virtual:app-meta';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -28,13 +38,43 @@ export const appMetaPlugin = ({ root = process.cwd() } = {}) => {
   let base = '/';
 
   /** Origin of the deployed site, e.g. `https://owner.github.io`; set by CI. */
-  const siteUrl = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+  let siteUrl = (process.env.SITE_URL ?? '').replace(/\/+$/, '');
+
+  /** Names of the discovered pages; known once the build input is resolved. */
+  let pages = /** @type {string[]} */ ([]);
+
+  /** Folder whose `robots.txt` the build starts from. */
+  let publicDir = '';
 
   return {
     name: 'app-meta',
 
     configResolved(config) {
       base = config.base;
+      publicDir = config.publicDir;
+      pages = entryNames(config.build.rolldownOptions?.input);
+
+      // only a build fails on a malformed value: `npm test` and `npm run dev` load this plugin too
+      if (config.command === 'build') siteUrl = parseSiteUrl(process.env.SITE_URL);
+    },
+
+    generateBundle() {
+      if (!siteUrl) return;
+
+      const robotsPath = join(publicDir, 'robots.txt');
+      const rules = publicDir && existsSync(robotsPath) ? readFileSync(robotsPath, 'utf8') : '';
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: buildSitemap({ origin: siteUrl, base, pages }),
+      });
+      // the emitted file is the one published: it is the project's rules plus the Sitemap line
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: addSitemapLine(rules, sitemapUrl(siteUrl, base)),
+      });
     },
 
     resolveId(id) {

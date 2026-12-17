@@ -2,12 +2,13 @@
 
 ## Status
 
-Accepted — 2026-12-17, the 404 part (US4). The sitemap and `robots.txt` part is added by US5.
+Accepted — 2026-12-17, the 404 part (US4); the sitemap and `robots.txt` part (US5), accepted
+2026-12-17, follows it in the same file.
 Amends [ADR-0010](0010-multi-page-by-default.md): the local servers no longer answer an unknown
 path with the home page. Amends [ADR-0014](0014-discover-pages-and-inject-the-head.md): one
-discovered page, `404.html`, carries its own `noindex` meta tag. The amendments of
-[ADR-0008](0008-configurable-base-path-and-pages-deploy.md) (`SITE_URL` gets a second job) come
-with US5.
+discovered page, `404.html`, carries its own `noindex` meta tag. Amends
+[ADR-0008](0008-configurable-base-path-and-pages-deploy.md): `SITE_URL` gets a second job (it
+switches on the sitemap) and is validated in a build.
 
 ## Context
 
@@ -37,6 +38,21 @@ was deployed.
   or a page (`/about.html`, `/about`), and the project has a 404 page. A missing script, style or
   image keeps the server's plain 404; without `404.html` the plugin does nothing.
 
+- `conf/sitemap.js` holds the pure functions: `parseSiteUrl` (an absolute `http` or `https` origin,
+  trailing slashes stripped, anything else throws an error that names `SITE_URL` and does not
+  repeat the value), `buildSitemap`, `addSitemapLine`, `sitemapUrl` and `entryNames`.
+  `conf/appMetaPlugin.js` stays the only reader of `SITE_URL` and wires them in.
+- With `SITE_URL` set, a build emits `sitemap.xml` (sitemaps.org schema 0.9) with one `<loc>` per
+  discovered page except `404.html`: the home page as the directory URL, the others with `.html`,
+  sorted, no `<lastmod>`, so one commit gives the same bytes. The pages come from the resolved build
+  input, so a new page needs no registration.
+- The same build emits `robots.txt`: the text of `public/robots.txt` plus `Sitemap: <SITE_URL><base>sitemap.xml`
+  at the end. The emitted asset replaces the copy made from `public/` (measured on Vite 8.4.2);
+  `public/` is never written. Unset or empty `SITE_URL` emits neither file and leaves the copy alone.
+- `SITE_URL` is validated only when Vite's command is `build`. The test runner loads the same plugin
+  through `vitest.config.js`, and the dev server loads it too; a malformed value must not break
+  `npm test` or `npm run dev`. Outside a build the value only loses its trailing slashes, as before.
+
 ## Alternatives considered
 
 - **Rewrite the request to `/404.html` and pass it on** — the middleware chain then answers it as a
@@ -44,6 +60,12 @@ was deployed.
 - **Keep `appType: 'spa'`** — a plugin never sees the unknown path, because Vite rewrites it first.
 - **Leave local behaviour alone and test the page only after a deploy** — dead links stay invisible
   during development.
+- **The sitemap logic inside `conf/appMetaPlugin.js`, or a second plugin** — the first blurs the
+  pure logic with the wiring; the second makes two readers of `SITE_URL`.
+- **Validate `SITE_URL` always** — a stray value in the environment would fail `npm test`.
+- **`<lastmod>` from the build time or the commit date** — a different file for the same commit.
+- **A hand-kept `Sitemap:` line in `public/robots.txt`** — it cannot know the origin, which only CI
+  does.
 - **`<meta name="robots">` from the shared head** — would put it on every page; the tag belongs to
   this one page.
 
@@ -58,10 +80,16 @@ was deployed.
   fallback middlewares but before the one that serves HTML pages. A page is protected from a 404 by
   `isUnknownPath` alone (it decodes the path, so `über.html` is still a page), which is why it is
   unit-tested. In dev, an HTML file in a subfolder is an unknown path, as it is on the host.
-- Not verified until the first deploy: that GitHub Pages serves `404.html` with status 404 for a
-  nested missing path (AC-06, manual step M3).
+- A project site (`https://owner.github.io/my-repo/`) is not the root of its host, and crawlers read
+  `robots.txt` only at the root, so the `Sitemap:` line there is not found; the README tells the
+  owner to submit the sitemap URL. The sitemap itself is valid at its URL.
+- A malformed `SITE_URL` now fails the build; before it silently produced wrong Open Graph URLs.
+- Verified on the deployed site on 2026-12-17 (AC-06, manual step M3): `/deep/er/nope.html` and
+  `/nope` answer 404 with the 404 page (`noindex`); `/404.html` and `/` answer 200. The Pages API
+  field `custom_404` still reads `false`; why is not verified, and the behaviour is correct without it.
 
 ## Trade-offs
 
 A small plugin in the request path of two servers, in exchange for local servers that answer a dead
-link the way the host will.
+link the way the host will. A build that can fail on a bad variable, in exchange for a sitemap and
+Open Graph URLs that are never silently wrong.
