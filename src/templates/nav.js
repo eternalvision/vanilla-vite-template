@@ -3,6 +3,9 @@ import { html } from '@/lib/html.js';
 /**
  * One switcher button.
  *
+ * `data-focus-key` makes the button keep keyboard focus when the shell re-renders
+ * after a language change.
+ *
  * `current` is a string because `false` interpolates as an empty string — see
  * the escaping rules in `src/lib/html.js`.
  *
@@ -14,6 +17,7 @@ const languageButton = ({ code, current }) => html`
     type="button"
     data-language="${code}"
     aria-current="${current}"
+    data-focus-key="language-${code}"
     class="rounded-md px-2.5 py-1 text-sm font-medium uppercase transition-colors
       aria-[current=true]:bg-slate-900 aria-[current=true]:text-white
       aria-[current=false]:text-slate-500 aria-[current=false]:hover:bg-slate-200
