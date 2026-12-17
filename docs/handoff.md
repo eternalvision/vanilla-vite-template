@@ -1,49 +1,43 @@
-# Handoff: starter refresh (2026-12-09)
+# Handoff: starter refresh (2026-12-17)
 
-State: F2 plan v0.3 reviewed (sdd-reviewer, all findings accepted) and approved by the owner
-2026-12-07. F1 specification approved 2026-12-07 (v1.1). US0 done (#6, closed). M0 done: spec (#7) and
-US0 (#8) merged into `main`, the plan merged with this file. F3 done: epic #9, stories #10-#19
-(numbers in plan section 8).
+State: F4, US6 (#11) done on `feature/11-gated-deploy`, PR #22 open, not merged. F1 spec v1.1 and F2
+plan v0.3 approved 2026-12-07. US0 (#6) and US1 (#10, PR #21) are merged into `main`. F3 done: epic
+#9, stories #10-#19 (plan section 8).
 
-Done: specification `docs/plans/2026-12-06-starter-refresh-spec.md`; plan
-`docs/plans/2026-12-07-starter-refresh-plan.md`; `CLAUDE.md` and this file (US0, #6).
+Done: US6, tasks T6.1-T6.3. `ci.yml` has `verify` (Node 24 + 26), `gate` and `deploy`;
+`deploy.yml` is deleted; README, `docs/architecture.md`, `vite.config.js` comment and ADR-0017
+updated. `sdd-reviewer` reviewed the workflow (two Minor findings, both fixed). Evidence runs on
+the branch: PR run green with `deploy` skipped and `SITE_URL` empty; deliberate lint error gave red
+`verify` legs and red `gate`; its revert green; `workflow_dispatch` on the branch ran `verify`
+with `SITE_URL` set and skipped `deploy` (AC-02 first half, AC-04, AC-06, AC-09).
 
-F4 US1 (#10): PR #21 on `feature/10-toolchain-latest-majors` (Sonnet, Node 24.17.0). AC-01..07
-verified, both CI legs green, ADR-0021 and ADR-0022 written, F5 review done, fixes applied. Open:
-the owner's call on splitting commit 62c5e35 by family (needs `--force-with-lease`), then merge.
-Next: US6 (#11).
+Next: the owner says "push" for the final state (a `--force-with-lease` push, because the two
+evidence commits were dropped locally); the PR run on the new head must be green (`gate` success,
+`Deploy` skipped) before the merge of PR #22; then US2 (#12), whose first step is the
+after-the-merge check of US6 (plan section 4, rule 14): the run on `main` deploys only after both
+`verify` legs; the published home page has absolute Open Graph URLs (AC-02 second half, AC-05).
+AC-03 is read from the first red run on `main` and stays pending. The sitemap half of AC-05 waits
+for US5. T7.9 and US5 re-read the Deployment part of the README (browser tests, sitemap).
 
 Open questions: none.
 
-Found, outside the task: none.
+Found, outside the task: `npm run format` also checks `.shuriken/memory/` and `.remember/`
+(local, git-excluded), so a local `npm run check` fails on them; CI does not see them.
 
-Risks: three major upgrades in US1 at once (jsdom 31 focus); Node 22 dropped, so `npm ci` stops
-there after US1; three browser engines raise CI time and flakiness; `main` rules (D11) bind the
-owner too. Full lists: spec section 8, plan section 11.
+Risks: `main` rules (D11) bind the owner too; three browser engines raise CI time and
+flakiness; a fork without Pages gets a red `main` by design (D13). Full lists: spec section 8,
+plan section 11.
 
-Decisions (do not reopen; spec 2.1 and plan 3.1 until the ADRs exist). Spec 2.2 and plan 3
-choices are approved with their documents and bind the same way.
+Decisions (do not reopen; spec 2.1 and plan 3, ADR-0017 for D3 and D13): D1 shell and content
+region; D2 hashed locale chunks; D3 deploy is a gated job of `ci.yml`; D4 Renovate, grouped; D5
+Node floor 24.15.0; D6 Playwright in three engines; D7 local 404 like production; D8 rule file
+first; D9 coverage gaps then floors; D10 Renovate weekly, 3 days; D11 `gate` required on `main`;
+D12 README "Make it yours"; D13 strict Pages lookup; D14 Renovate commits one line `chore: ...`.
 
-- D1 shell and content region; `update()` re-renders only the region.
-- D2 locales as hashed dynamic imports, `i18next-http-backend` dropped, fallback locale stays
-  bundled.
-- D3 deploy is a job of `ci.yml` gated by CI; `deploy.yml` removed.
-- D4 Renovate, grouped; automerge of devDependency patch/minor only with green CI.
-- D5 Node floor 24.15.0, CI on 24 and 26, `.nvmrc` 24.
-- D6 Playwright smoke and axe tests in Chromium, Firefox, WebKit.
-- D7 local 404 like production, via a plugin in `conf/`.
-- D8 rule file and handoff first (US0).
-- D9 close the three cheap gaps first; floors statements 80, branches 85, functions 65, lines 80.
-- D10 Renovate weekly, minimum release age 3 days.
-- D11 the CI gate required on `main`, auto-merge allowed.
-- D12 template users get a README "Make it yours" step; `CLAUDE.md` stays true in a fork.
-- D13 strict: without GitHub Pages the `main` gate fails with a named cause.
-- D14 Renovate commits: one line, `chore: ...`, lowercase, no scope, no body.
+Owner manual steps: `npx playwright install chromium firefox webkit` once (US7); Renovate app
+(US9); after US7 the ruleset on `main` and auto-merge. Full list: plan section 7.
 
-Owner manual steps: `npx playwright install chromium firefox webkit` once; install the Renovate app (US9); after US7, the ruleset on `main` and
-auto-merge. Full list: plan section 7.
-
-Materials: spec and plan above, PRs #7 and #8, issue #6.
+Materials: spec and plan under `docs/plans/`, ADR-0017, PR #22.
 
 Prompt for the new session:
 We continue vanilla-vite-template. Read docs/handoff.md and the plan
